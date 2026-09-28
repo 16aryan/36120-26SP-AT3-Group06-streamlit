@@ -11,7 +11,7 @@ Group Number: Group 06
 2. Shared Streamlit Frontend Repository:
    Repository: https://github.com/16aryan/36120-26SP-AT3-Group06-streamlit
    Main Branch: main
-   Deployed URL: [To be added upon Streamlit Cloud deployment]
+   Deployed URL: https://36120-26sp-at3-group06-app-aml.streamlit.app/
 
 3. Student A (Aryan Goel - 26040826) - Asset Performance Analytics:
    Repository: https://github.com/16aryan/36120-26SP-AT3-Group06-StudentA-26040826-api
