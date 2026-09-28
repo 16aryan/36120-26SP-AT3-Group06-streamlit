@@ -44,7 +44,8 @@ Student A's dashboard page (`students/student_a.py`) communicates with the indep
 git clone -b student_A_26040826 https://github.com/16aryan/36120-26SP-AT3-Group06-streamlit.git
 cd 36120-26SP-AT3-Group06-streamlit
 pip install -r requirements.txt
-streamlit run app/main.py
+streamlit run streamlit_app.py
+# (or: streamlit run app/main.py)
 ```
 Open your browser to `http://localhost:8501`.
 
@@ -53,8 +54,10 @@ Open your browser to `http://localhost:8501`.
 ## 📁 Branch Structure (`student_A_26040826`)
 ```
 36120-26SP-AT3-Group06-streamlit/
+├── streamlit_app.py         # Streamlit Community Cloud root entry point
 ├── app/
-│   └── main.py              # Main entry point with Student A market dynamics
+│   ├── streamlit_app.py     # Main application logic
+│   └── main.py              # Specification forwarder entry point
 ├── students/
 │   └── student_a.py         # Student A dedicated analytics page
 ├── requirements.txt
