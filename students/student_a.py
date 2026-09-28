@@ -419,3 +419,92 @@ def render_student_a_page(token: str, *args, **kwargs):
             render_metric_card("Test MAE", f"{eval_metrics.get('test_mae', 10.29):.3f}", "-1.11 vs Naive Baseline", "#10b981")
         with m3:
             render_metric_card("Test R² Score", f"{eval_metrics.get('test_r2', 0.3807):.4f}", "+32.5% Relative Gain", "#10b981")
+
+    # ROW 5: Interactive What-If Sensitivity Simulator
+    st.markdown("---")
+    st.subheader("🧪 Interactive What-If Scenario Simulator")
+    st.markdown(
+        "Evaluate model sensitivity and assess how shifting market regimes influence the forecasted **Asset Performance Index (API)**."
+    )
+
+    with st.expander("🛠 Adjust Market Feature Inputs (Real-Time Simulation)", expanded=False):
+        sim_col1, sim_col2, sim_col3, sim_col4 = st.columns(4)
+        current_ret20 = float(np.clip(float(owned_feats.get("Return20", 0.05)) * 100 if owned_feats else 5.0, -30.0, 50.0))
+        with sim_col1:
+            sim_ret20 = st.slider("Return20 (Student A)", min_value=-30.0, max_value=50.0, value=current_ret20, step=1.0, format="%.1f%%") / 100.0
+        with sim_col2:
+            sim_trend = st.slider("TrendStrength (Student B)", min_value=-0.20, max_value=0.20, value=0.03, step=0.01, format="%.2f")
+        with sim_col3:
+            sim_vol = st.slider("Volatility20 (Student C)", min_value=0.01, max_value=0.15, value=0.04, step=0.005, format="%.3f")
+        with sim_col4:
+            sim_relvol = st.slider("RelativeVolume (Student D)", min_value=0.2, max_value=3.0, value=1.1, step=0.1, format="%.1fx")
+
+        # Simulated API Score computation
+        sim_rs = np.clip((sim_ret20 + 0.20) / 0.40, 0.0, 1.0)
+        sim_ts = np.clip((sim_trend + 0.10) / 0.20, 0.0, 1.0)
+        sim_rv = np.clip(sim_relvol, 0.0, 2.0) / 2.0
+        sim_ps = 1.0 - sim_vol
+        simulated_api = 100.0 * (0.40 * sim_rs + 0.30 * sim_ts + 0.20 * sim_rv + 0.10 * sim_ps)
+        delta_vs_pred = simulated_api - pred_value
+
+        res_col1, res_col2 = st.columns([1, 2])
+        with res_col1:
+            render_metric_card(
+                label="Simulated 7-Day API",
+                value=f"{simulated_api:.1f} / 100",
+                delta=f"{delta_vs_pred:+.1f} vs Current Forecast",
+                delta_color="#10b981" if delta_vs_pred >= 0 else "#ef4444",
+            )
+        with res_col2:
+            regime_note = "🟢 High bullish continuation regime." if simulated_api >= 65 else ("🟡 Neutral consolidation regime." if simulated_api >= 50 else "🔴 Defensive risk regime.")
+            st.info(
+                f"**Simulation Analysis:** Under these simulated parameters ({sim_ret20:+.1%} momentum, "
+                f"{sim_trend:+.2f} trend strength, and {sim_relvol:.1f}x volume participation), the asset's projected "
+                f"performance shifts by **{delta_vs_pred:+.1f} points**. {regime_note}"
+            )
+
+    # ROW 6: Multi-Model Benchmark Comparison Table
+    st.markdown("---")
+    st.subheader("📋 Empirical Model Evaluation & Multi-Model Benchmarks")
+    st.markdown(
+        "Chronological 80/20 train/test evaluation (139 out-of-sample days) with 5-fold `TimeSeriesSplit` cross-validation."
+    )
+
+    benchmark_records = [
+        {"Model Architecture": "Naive Persistence Baseline", "Test RMSE": "14.775", "Test MAE": "11.409", "Test R²": "0.2874", "Benchmark Role": "Baseline (y_{t+7} = API_t)"},
+        {"Model Architecture": "Ridge Regression (L2)", "Test RMSE": "13.875", "Test MAE": "10.354", "Test R²": "0.3716", "Benchmark Role": "Linear Baseline"},
+        {"Model Architecture": "Random Forest Regressor", "Test RMSE": "13.815", "Test MAE": "10.320", "Test R²": "0.3770", "Benchmark Role": "Ensemble Non-Linear"},
+        {"Model Architecture": "Default XGBoost Regressor", "Test RMSE": "15.418", "Test MAE": "11.664", "Test R²": "0.2240", "Benchmark Role": "Untuned (Overfit)"},
+        {"Model Architecture": "Optuna-Tuned XGBoost", "Test RMSE": "13.774", "Test MAE": "10.290", "Test R²": "0.3807", "Benchmark Role": "🏆 Production Champion (+32.5% R² Gain)"},
+    ]
+    st.dataframe(pd.DataFrame(benchmark_records), use_container_width=True, hide_index=True)
+
+    # ROW 7: Mathematical Formulation Expander
+    with st.expander("📐 Mathematical Target Formulation & Leakage Prevention Architecture"):
+        st.markdown(r"""
+        ### 1. Asset Performance Index (API) Formulation
+        The Asset Performance Index evaluates multi-dimensional crypto market dynamics at time $t$:
+        $$\text{API}_t = 100 \times \left(0.40 \cdot \text{RS}_t + 0.30 \cdot \text{TS}_t + 0.20 \cdot \text{RV}_t + 0.10 \cdot \text{PS}_t\right)$$
+
+        Where:
+        - **$\text{RS}_t$ (Return Strength, 40%):** $\text{clip}\left(\frac{\text{Return20}_t + 0.20}{0.40}, 0, 1\right)$
+        - **$\text{TS}_t$ (Trend Strength, 30%):** $\text{clip}\left(\frac{\text{TrendStrength}_t + 0.10}{0.20}, 0, 1\right)$
+        - **$\text{RV}_t$ (Relative Volume, 20%):** $\frac{\min(\text{RelativeVolume}_t, 2)}{2}$
+        - **$\text{PS}_t$ (Price Stability, 10%):** $1 - \text{Volatility20}_t$
+
+        ### 2. +7-Day Predictive Horizon ($t+7$)
+        To guarantee **zero data leakage** and solve a true predictive problem:
+        $$\text{Target}_t = \text{API}_{t+7}$$
+        The model inputs only use information up to time $t$. The final 7 days of historical observations are held out during training since their future ground truth is not yet realized.
+        """)
+
+    # ROW 8: Export Research Dataset
+    st.markdown("---")
+    csv_data = recent_df.to_csv(index=False).encode("utf-8")
+    st.download_button(
+        label=f"📥 Download {token} Historical & Computed API Dataset (CSV)",
+        data=csv_data,
+        file_name=f"{token}_asset_performance_data.csv",
+        mime="text/csv",
+        key=f"download_{token}_csv",
+    )
