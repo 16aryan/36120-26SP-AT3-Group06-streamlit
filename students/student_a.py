@@ -390,17 +390,17 @@ def render_student_a_page(token: str, *args, **kwargs):
         owned_feats = fetch_student_a_features(API_URL, token)
         if owned_feats:
             f_table = [
-                {"Feature": "Daily Return", "Formula": "(Close_t - Close_t-1) / Close_t-1", "Value": f"{owned_feats.get('DailyReturn', 0):+.4f}"},
-                {"Feature": "5-Day Return", "Formula": "(Close_t - Close_t-5) / Close_t-5", "Value": f"{owned_feats.get('Return5', 0):+.4f}"},
-                {"Feature": "20-Day Return", "Formula": "(Close_t - Close_t-20) / Close_t-20", "Value": f"{owned_feats.get('Return20', 0):+.4f}"},
-                {"Feature": "Momentum Indicator", "Formula": "Close_t - Close_t-20", "Value": f"${owned_feats.get('Momentum', 0):+,.2f}"},
+                {"Feature": "Daily Return", "Formula": "(Close<sub>t</sub> - Close<sub>t-1</sub>) / Close<sub>t-1</sub>", "Value": f"{owned_feats.get('DailyReturn', 0):+.4f}"},
+                {"Feature": "5-Day Return", "Formula": "(Close<sub>t</sub> - Close<sub>t-5</sub>) / Close<sub>t-5</sub>", "Value": f"{owned_feats.get('Return5', 0):+.4f}"},
+                {"Feature": "20-Day Return", "Formula": "(Close<sub>t</sub> - Close<sub>t-20</sub>) / Close<sub>t-20</sub>", "Value": f"{owned_feats.get('Return20', 0):+.4f}"},
+                {"Feature": "Momentum Indicator", "Formula": "Close<sub>t</sub> - Close<sub>t-20</sub>", "Value": f"${owned_feats.get('Momentum', 0):+,.2f}"},
             ]
         else:
             f_table = [
-                {"Feature": "Daily Return", "Formula": "(Close_t - Close_t-1) / Close_t-1", "Value": "-0.0116"},
-                {"Feature": "5-Day Return", "Formula": "(Close_t - Close_t-5) / Close_t-5", "Value": "-0.0109"},
-                {"Feature": "20-Day Return", "Formula": "(Close_t - Close_t-20) / Close_t-20", "Value": "+0.0640"},
-                {"Feature": "Momentum Indicator", "Formula": "Close_t - Close_t-20", "Value": "+$5,018.90"},
+                {"Feature": "Daily Return", "Formula": "(Close<sub>t</sub> - Close<sub>t-1</sub>) / Close<sub>t-1</sub>", "Value": "-0.0116"},
+                {"Feature": "5-Day Return", "Formula": "(Close<sub>t</sub> - Close<sub>t-5</sub>) / Close<sub>t-5</sub>", "Value": "-0.0109"},
+                {"Feature": "20-Day Return", "Formula": "(Close<sub>t</sub> - Close<sub>t-20</sub>) / Close<sub>t-20</sub>", "Value": "+0.0640"},
+                {"Feature": "Momentum Indicator", "Formula": "Close<sub>t</sub> - Close<sub>t-20</sub>", "Value": "+$5,018.90"},
             ]
         render_html_table(pd.DataFrame(f_table))
 
@@ -530,10 +530,10 @@ def render_student_a_page(token: str, *args, **kwargs):
     )
 
     benchmark_records = [
-        {"Model Architecture": "Naive Persistence Baseline", "Test RMSE": "14.775", "Test MAE": "11.409", "Test R²": "0.2874", "Benchmark Role": "Baseline (y_{t+7} = API_t)"},
-        {"Model Architecture": "Ridge Regression (L2)", "Test RMSE": "13.875", "Test MAE": "10.354", "Test R²": "0.3716", "Benchmark Role": "Linear Baseline"},
-        {"Model Architecture": "Random Forest Regressor", "Test RMSE": "13.815", "Test MAE": "10.320", "Test R²": "0.3770", "Benchmark Role": "Ensemble Non-Linear"},
-        {"Model Architecture": "Default XGBoost Regressor", "Test RMSE": "15.418", "Test MAE": "11.664", "Test R²": "0.2240", "Benchmark Role": "Untuned (Overfit)"},
+        {"Model Architecture": "Naive Persistence Baseline", "Test RMSE": "14.775", "Test MAE": "11.409", "Test R²": "0.2874", "Benchmark Role": "Baseline (ŷ<sub>t+7</sub> = API<sub>t</sub>)"},
+        {"Model Architecture": "Ridge Regression (L2)", "Test RMSE": "13.875", "Test MAE": "10.354", "Test R²": "0.3716", "Benchmark Role": "Linear Regularized Baseline"},
+        {"Model Architecture": "Random Forest Regressor", "Test RMSE": "13.815", "Test MAE": "10.320", "Test R²": "0.3770", "Benchmark Role": "Non-Linear Ensemble Baseline"},
+        {"Model Architecture": "Default XGBoost Regressor", "Test RMSE": "15.418", "Test MAE": "11.664", "Test R²": "0.2240", "Benchmark Role": "Untuned Hyperparameters (Overfit)"},
         {"Model Architecture": "Optuna-Tuned XGBoost", "Test RMSE": "13.774", "Test MAE": "10.290", "Test R²": "0.3807", "Benchmark Role": "🏆 Production Champion (+32.5% R² Gain)"},
     ]
     render_html_table(pd.DataFrame(benchmark_records))
