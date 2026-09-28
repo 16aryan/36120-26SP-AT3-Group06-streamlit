@@ -182,7 +182,7 @@ with tabs[0]:
     render_homepage(selected_token, df_market)
 
 with tabs[1]:
-    render_student_a_page(selected_token, df_market=df_market)
+    render_student_a_page(selected_token)
 
 if render_student_b_page and len(tabs) > 2:
     with tabs[2]:

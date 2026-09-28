@@ -132,7 +132,8 @@ def compute_historical_api_series(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def render_student_a_page(token: str, df_market: pd.DataFrame = None):
+def render_student_a_page(token: str, *args, **kwargs):
+    df_market = kwargs.get("df_market", args[0] if args else None)
     st.header(f"🟢 Student A: Asset Performance Analytics ({token})")
     st.markdown(
         "**Analyst:** Aryan Goel (ID: `26040826`) | **Model:** XGBoost Regressor | "
