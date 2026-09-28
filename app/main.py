@@ -107,6 +107,21 @@ with st.sidebar:
     st.caption(f"Last updated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}")
 
 
+def render_metric_card(label: str, value: str, delta: str = None, delta_color: str = None):
+    delta_html = ""
+    if delta:
+        color = delta_color or ("#10b981" if not str(delta).startswith("-") else "#ef4444")
+        delta_html = f'<div style="font-size: 0.85rem; font-weight: 600; color: {color}; margin-top: 4px;">{delta}</div>'
+    html = f"""
+    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px 16px; margin-bottom: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
+        <div style="font-size: 0.78rem; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.03em;">{label}</div>
+        <div style="font-size: 1.55rem; font-weight: 700; color: #0f172a; margin-top: 2px; line-height: 1.2;">{value}</div>
+        {delta_html}
+    </div>
+    """
+    st.markdown(html, unsafe_allow_html=True)
+
+
 # --- HOMEPAGE / OVERVIEW ---
 def render_homepage(token: str, df: pd.DataFrame):
     st.title(f"📊 {SUPPORTED_TOKENS[token]['name']} ({token}) - Asset Performance Overview")
@@ -118,13 +133,13 @@ def render_homepage(token: str, df: pd.DataFrame):
 
     col1, col2, col3, col4 = st.columns(4)
     with col1:
-        st.metric(f"Current {token} Price", f"${latest['close']:,.2f}", f"{day_change:+.2f}% (24h)")
+        render_metric_card(f"Current {token} Price", f"${latest['close']:,.2f}", f"{day_change:+.2f}% (24h)", "#10b981" if day_change >= 0 else "#ef4444")
     with col2:
-        st.metric("24h High", f"${latest['high']:,.2f}")
+        render_metric_card("24h High", f"${latest['high']:,.2f}")
     with col3:
-        st.metric("24h Low", f"${latest['low']:,.2f}")
+        render_metric_card("24h Low", f"${latest['low']:,.2f}")
     with col4:
-        st.metric("Trading Volume", f"{latest['volume']:,.0f}")
+        render_metric_card("Trading Volume", f"{latest['volume']:,.0f}")
 
     st.markdown("---")
     st.subheader(f"📈 Student A Market Analytics: Price Dynamics & 20-Day Return Momentum")

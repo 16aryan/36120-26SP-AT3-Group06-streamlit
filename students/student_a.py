@@ -20,6 +20,21 @@ DEFAULT_API_URL = "https://three6120-26sp-at3-group06-studenta.onrender.com"
 API_URL = os.getenv("STUDENT_A_API_URL", DEFAULT_API_URL).rstrip("/")
 
 
+def render_metric_card(label: str, value: str, delta: str = None, delta_color: str = None):
+    delta_html = ""
+    if delta:
+        color = delta_color or ("#10b981" if not str(delta).startswith("-") else "#ef4444")
+        delta_html = f'<div style="font-size: 0.85rem; font-weight: 600; color: {color}; margin-top: 4px;">{delta}</div>'
+    html = f"""
+    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px 16px; margin-bottom: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
+        <div style="font-size: 0.78rem; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.03em;">{label}</div>
+        <div style="font-size: 1.55rem; font-weight: 700; color: #0f172a; margin-top: 2px; line-height: 1.2;">{value}</div>
+        {delta_html}
+    </div>
+    """
+    st.markdown(html, unsafe_allow_html=True)
+
+
 def check_api_health(base_url: str):
     """Check if the backend FastAPI microservice is live and operational."""
     try:
@@ -171,17 +186,28 @@ def render_student_a_page(token: str):
             rating_label = "🔴 Weak / Underperformance Risk"
             color_hex = "#ef4444"
 
-        st.metric(
+        render_metric_card(
             label=f"7-Day Forecast: Asset Performance Index ({token})",
             value=f"{pred_value:.1f} / 100",
             delta=rating_label,
+            delta_color=color_hex,
         )
 
     with m_col2:
-        st.metric(label="Forecast Horizon", value="+7 Days Ahead", delta="Strict Leakage Prevention")
+        render_metric_card(
+            label="Forecast Horizon",
+            value="+7 Days Ahead",
+            delta="Strict Leakage Prevention",
+            delta_color="#2563eb",
+        )
 
     with m_col3:
-        st.metric(label="Inference Date", value=f"{pred_date}", delta=f"Engine: {model_name}")
+        render_metric_card(
+            label="Inference Date",
+            value=f"{pred_date}",
+            delta=f"Engine: {model_name}",
+            delta_color="#64748b",
+        )
 
     st.markdown("---")
 
@@ -379,8 +405,8 @@ def render_student_a_page(token: str):
         """)
         m1, m2, m3 = st.columns(3)
         with m1:
-            st.metric("Test RMSE", f"{eval_metrics.get('test_rmse', 13.77):.3f}", "-0.99 vs Naive Baseline")
+            render_metric_card("Test RMSE", f"{eval_metrics.get('test_rmse', 13.77):.3f}", "-0.99 vs Naive Baseline", "#10b981")
         with m2:
-            st.metric("Test MAE", f"{eval_metrics.get('test_mae', 10.29):.3f}", "-1.11 vs Naive Baseline")
+            render_metric_card("Test MAE", f"{eval_metrics.get('test_mae', 10.29):.3f}", "-1.11 vs Naive Baseline", "#10b981")
         with m3:
-            st.metric("Test R² Score", f"{eval_metrics.get('test_r2', 0.3807):.4f}", "+32.5% Relative Gain")
+            render_metric_card("Test R² Score", f"{eval_metrics.get('test_r2', 0.3807):.4f}", "+32.5% Relative Gain", "#10b981")
