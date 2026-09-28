@@ -1,6 +1,6 @@
 """UTS 36120 Advanced Machine Learning Applications (Spring 2026)
 Assessment Task 3: Cryptocurrency Financial Intelligence Platform
-Group 06 Streamlit Web Application
+Student A: Asset Performance Analytics Frontend (Aryan Goel - 26040826)
 """
 
 import urllib.request
@@ -11,13 +11,26 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from students.student_a import render_student_a_page
-from students.student_b import render_student_b_page
-from students.student_c import render_student_c_page
-from students.student_d import render_student_d_page
+
+# Graceful dynamic loading of peer student modules if merged in future
+try:
+    from students.student_b import render_student_b_page
+except ImportError:
+    render_student_b_page = None
+
+try:
+    from students.student_c import render_student_c_page
+except ImportError:
+    render_student_c_page = None
+
+try:
+    from students.student_d import render_student_d_page
+except ImportError:
+    render_student_d_page = None
 
 # Page Configuration
 st.set_page_config(
-    page_title="Crypto Financial Intelligence Platform | Group 06",
+    page_title="Asset Performance Analytics | Student A (26040826)",
     page_icon="🪙",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -57,7 +70,6 @@ def fetch_live_market_data(token: str) -> pd.DataFrame:
             return df.sort_values("date").reset_index(drop=True)
     except Exception as exc:
         st.warning(f"Could not retrieve dynamic API data: {exc}. Using simulated buffer.")
-        # Fallback buffer if network issue
         dates = pd.date_range(end=datetime.now(timezone.utc), periods=90, freq="D")
         return pd.DataFrame({
             "date": dates,
@@ -81,17 +93,16 @@ with st.sidebar:
     )
 
     st.markdown("---")
-    st.markdown("### System Architecture")
-    st.caption("• **Frontend:** Streamlit Cloud\n• **Backend:** 4 Distributed FastAPI Microservices (Render)\n• **Forecast Horizon:** +7 Days Ahead")
+    st.markdown("### Student A Information")
+    st.caption("• **Student:** Aryan Goel\n• **ID:** 26040826\n• **Role:** Asset Performance Analytics\n• **Model:** XGBoost Regressor (+7 Days)\n• **Backend:** Render FastAPI Microservice")
     st.caption(f"Last updated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}")
 
 
-# --- HOMEPAGE / OVERVIEW TAB ---
+# --- HOMEPAGE / OVERVIEW ---
 def render_homepage(token: str, df: pd.DataFrame):
-    st.title(f"📊 {SUPPORTED_TOKENS[token]['name']} ({token}) - Financial Intelligence Overview")
-    st.markdown("Real-time distributed analytics, market features, and machine learning forecasts across all 4 student analytical domains.")
+    st.title(f"📊 {SUPPORTED_TOKENS[token]['name']} ({token}) - Asset Performance Overview")
+    st.markdown("Dynamic market intelligence and machine learning analytics developed by **Student A (Aryan Goel - 26040826)**.")
 
-    # High-level Metrics Header
     latest = df.iloc[-1]
     prev = df.iloc[-2]
     day_change = ((latest["close"] - prev["close"]) / prev["close"]) * 100
@@ -107,72 +118,54 @@ def render_homepage(token: str, df: pd.DataFrame):
         st.metric("Trading Volume", f"{latest['volume']:,.0f}")
 
     st.markdown("---")
-    st.subheader("📈 Four Analytical Dimensions (1 Visualisation per Student)")
+    st.subheader(f"📈 Student A Market Analytics: Price Dynamics & 20-Day Return Momentum")
 
-    # 4 Visualizations Grid
+    df["DailyReturn"] = df["close"].pct_change() * 100
+    df["Return20"] = df["close"].pct_change(20) * 100
+
     v_col1, v_col2 = st.columns(2)
     with v_col1:
-        st.markdown("#### 🟢 Student A: Asset Performance & Return Momentum")
-        df["Return20"] = df["close"].pct_change(20) * 100
-        fig_a = go.Figure()
-        fig_a.add_trace(go.Scatter(x=df["date"], y=df["Return20"], name="20-Day Return %", line=dict(color="#10b981", width=2)))
-        fig_a.update_layout(title="Historical 20-Day Return Momentum (%)", height=300, margin=dict(l=20, r=20, t=35, b=20))
-        st.plotly_chart(fig_a, use_container_width=True)
+        st.markdown("#### Historical Price Action (Close)")
+        fig_price = go.Figure()
+        fig_price.add_trace(go.Scatter(x=df["date"], y=df["close"], name="Close Price", line=dict(color="#2563eb", width=2)))
+        fig_price.update_layout(title=f"{token} Daily Close Price ($)", height=320, margin=dict(l=20, r=20, t=35, b=20))
+        st.plotly_chart(fig_price, use_container_width=True)
 
     with v_col2:
-        st.markdown("#### 🔴 Student B: Moving Average Trend Structure")
-        df["MA5"] = df["close"].rolling(5).mean()
-        df["MA20"] = df["close"].rolling(20).mean()
-        fig_b = go.Figure()
-        fig_b.add_trace(go.Scatter(x=df["date"], y=df["close"], name="Close Price", line=dict(color="#64748b", width=1)))
-        fig_b.add_trace(go.Scatter(x=df["date"], y=df["MA5"], name="MA5", line=dict(color="#f59e0b", width=1.5)))
-        fig_b.add_trace(go.Scatter(x=df["date"], y=df["MA20"], name="MA20", line=dict(color="#ef4444", width=2)))
-        fig_b.update_layout(title="5-Day vs 20-Day Moving Average Structure", height=300, margin=dict(l=20, r=20, t=35, b=20))
-        st.plotly_chart(fig_b, use_container_width=True)
-
-    v_col3, v_col4 = st.columns(2)
-    with v_col3:
-        st.markdown("#### 🟣 Student C: 20-Day Rolling Volatility Risk")
-        df["DailyReturn"] = df["close"].pct_change()
-        df["Volatility20"] = df["DailyReturn"].rolling(20).std() * 100
-        fig_c = go.Figure()
-        fig_c.add_trace(go.Scatter(x=df["date"], y=df["Volatility20"], name="20-Day Volatility %", fill='tozeroy', line=dict(color="#8b5cf6", width=2)))
-        fig_c.update_layout(title="Rolling Volatility Spectrum (%)", height=300, margin=dict(l=20, r=20, t=35, b=20))
-        st.plotly_chart(fig_c, use_container_width=True)
-
-    with v_col4:
-        st.markdown("#### 🟩 Student D: Trading Volume & Relative Participation")
-        df["SMA20_Vol"] = df["volume"].rolling(20).mean()
-        df["RelVol"] = df["volume"] / df["SMA20_Vol"]
-        fig_d = go.Figure()
-        fig_d.add_trace(go.Bar(x=df["date"], y=df["RelVol"], name="Relative Volume", marker_color="#06b6d4"))
-        fig_d.add_hline(y=1.0, line_dash="dash", line_color="red", annotation_text="Benchmark Baseline (1.0)")
-        fig_d.update_layout(title="Relative Volume Participation Ratio", height=300, margin=dict(l=20, r=20, t=35, b=20))
-        st.plotly_chart(fig_d, use_container_width=True)
+        st.markdown("#### Student A Feature: 20-Day Return Momentum (Return20)")
+        fig_ret = go.Figure()
+        fig_ret.add_trace(go.Scatter(x=df["date"], y=df["Return20"], name="Return20 (%)", line=dict(color="#10b981", width=2)))
+        fig_ret.add_hline(y=0.0, line_dash="dash", line_color="gray")
+        fig_ret.update_layout(title=f"20-Day Return Momentum (%) [Owned by Student A]", height=320, margin=dict(l=20, r=20, t=35, b=20))
+        st.plotly_chart(fig_ret, use_container_width=True)
 
 
-# --- MAIN NAVIGATION TABS ---
-tab_home, tab_a, tab_b, tab_c, tab_d = st.tabs([
-    "🏠 Homepage Overview",
-    "🟢 Asset Performance Index (Student A)",
-    "🔴 Market Risk Index (Student B)",
-    "🟣 Trend Category (Student C)",
-    "🟩 Trading Opportunity Rating (Student D)",
-])
+# --- DYNAMIC TABS BASED ON AVAILABLE MODULES ---
+tab_titles = ["🏠 Market Overview", "🟢 Asset Performance Index (Student A)"]
+if render_student_b_page:
+    tab_titles.append("🔴 Market Risk Index (Student B)")
+if render_student_c_page:
+    tab_titles.append("🟣 Trend Category (Student C)")
+if render_student_d_page:
+    tab_titles.append("🟩 Trading Opportunity Rating (Student D)")
 
+tabs = st.tabs(tab_titles)
 df_market = fetch_live_market_data(selected_token)
 
-with tab_home:
+with tabs[0]:
     render_homepage(selected_token, df_market)
 
-with tab_a:
+with tabs[1]:
     render_student_a_page(selected_token)
 
-with tab_b:
-    render_student_b_page(selected_token)
+if render_student_b_page and len(tabs) > 2:
+    with tabs[2]:
+        render_student_b_page(selected_token)
 
-with tab_c:
-    render_student_c_page(selected_token)
+if render_student_c_page and len(tabs) > 3:
+    with tabs[3]:
+        render_student_c_page(selected_token)
 
-with tab_d:
-    render_student_d_page(selected_token)
+if render_student_d_page and len(tabs) > 4:
+    with tabs[4]:
+        render_student_d_page(selected_token)

@@ -1,68 +1,62 @@
 # UTS 36120 Advanced Machine Learning Applications (Spring 2026)
 # Assessment Task 3: Cryptocurrency Financial Intelligence Platform
-## Group 06 Streamlit Web Application
+## Student A: Asset Performance Analytics Frontend (Aryan Goel - 26040826)
 
 ---
 
-## 👥 Group Profile & Student Allocation
-
-| Role | Student Name | Student ID | Domain / Target Variable | Algorithm | Cloud Backend Platform |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Student A** | **Aryan Goel** | **26040826** | **Asset Performance Index (API)** | **XGBoost Regressor** | **Render Web Service** |
-| Student B | [Student B Name] | [ID] | Market Risk Index (MRI) | LightGBM Regressor | Render Web Service |
-| Student C | [Student C Name] | [ID] | Trend Category (TC) | XGBoost Classifier | Render Web Service |
-| Student D | [Student D Name] | [ID] | Trading Opportunity Rating (TOR) | LightGBM Classifier | Render Web Service |
+## 👤 Student Profile
+- **Student Name:** Aryan Goel
+- **Student ID:** 26040826
+- **Group:** Group 06
+- **Assigned Role:** Student A – Asset Performance Analytics
+- **Assigned Target:** Asset Performance Index (API)
+- **Primary Algorithm:** XGBoost Regressor
+- **Forecast Horizon:** +7 Days Ahead ($t+7$)
+- **Backend Microservice:** Deployed on Render (`https://three6120-26sp-at3-group06-studenta.onrender.com`)
 
 ---
 
-## 🏗 Distributed Architecture Overview
+## 🖥 Student A Frontend Features & Capabilities
 
-This Streamlit application acts as the unified frontend interface for investor intelligence:
-- **Frontend Layer:** Streamlit Web Application deployed on **Streamlit Community Cloud**.
-- **Backend Microservices:** Four independent **FastAPI services** deployed on **Render**.
-- **Communication Protocol:** JSON-over-HTTP REST calls (`POST /predict`, `GET /model-metadata`, `POST /features`).
-- **Resilience Mandate:** The frontend employs robust timeout and fallback handling so the platform continues operating even if one or more backend microservices are sleeping or unavailable.
+Student A's dashboard page (`students/student_a.py`) communicates with the independent FastAPI microservice via HTTP requests:
+
+1. **Live Prediction Ingestion (`POST /predict`):**
+   - Retrieves real-time 7-day Asset Performance Index predictions.
+   - Categorizes cryptocurrency outlook into High Outperformance (Score $\ge 70$), Moderate / Stable ($50 \le \text{Score} < 70$), or Underperformance Risk ($\text{Score} < 50$).
+2. **Interactive Performance Gauge:**
+   - Animated Plotly gauge visualization displaying the current performance index within calibrated risk bands.
+3. **Cross-Service Feature Provenance Matrix:**
+   - Dynamically inspects and displays where each model feature was sourced from across the microservice mesh (`owned_student_a`, `peer_student_b_api`, or `fallback_local_calculation`).
+4. **Live Feature Importance Breakdown (`GET /model-metadata`):**
+   - Renders a horizontal bar chart of normalized XGBoost gain importances (`Return20`, `TrendStrength`, `Volatility20`, `RelativeVolume`).
+5. **Student A Owned Features Monitor (`POST /features`):**
+   - Displays real-time values and mathematical formulas for `DailyReturn`, `Return5`, `Return20`, and `Momentum`.
+6. **Model Governance & Evaluation Metrics:**
+   - Out-of-sample metrics ($R^2 = 0.3807$, $\text{RMSE} = 13.77$), optimal Optuna hyperparameters, and time-series cross-validation details.
+7. **Resilient Offline Fallback:**
+   - Implements robust error handling and cached prediction buffers if the backend service is spinning up or offline, ensuring zero UI downtime.
 
 ---
 
 ## 🚀 Local Installation & Execution
 
-### 1. Clone Repository & Set Up Environment
 ```bash
-git clone https://github.com/16aryan/36120-26SP-AT3-Group06-streamlit.git
+git clone -b student_A_26040826 https://github.com/16aryan/36120-26SP-AT3-Group06-streamlit.git
 cd 36120-26SP-AT3-Group06-streamlit
 pip install -r requirements.txt
-```
-
-### 2. Launch Local Streamlit Application
-```bash
 streamlit run app/main.py
 ```
 Open your browser to `http://localhost:8501`.
 
 ---
 
-## ☁ Deployment to Streamlit Community Cloud
-
-1. Log in to [Streamlit Community Cloud](https://share.streamlit.io/).
-2. Click **New app**.
-3. Select GitHub Repository: `16aryan/36120-26SP-AT3-Group06-streamlit`.
-4. Branch: `main`.
-5. Main file path: `app/main.py`.
-6. Click **Deploy!**.
-
----
-
-## 📁 Repository Structure
+## 📁 Branch Structure (`student_A_26040826`)
 ```
 36120-26SP-AT3-Group06-streamlit/
 ├── app/
-│   └── main.py              # Homepage (token selection & 4 student visualisations)
+│   └── main.py              # Main entry point with Student A market dynamics
 ├── students/
-│   ├── student_a.py         # Student A (Asset Performance Analytics)
-│   ├── student_b.py         # Student B (Market Risk Analytics)
-│   ├── student_c.py         # Student C (Trend Detection Analytics)
-│   └── student_d.py         # Student D (Trading Opportunity Analytics)
+│   └── student_a.py         # Student A dedicated analytics page
 ├── requirements.txt
 ├── pyproject.toml
 ├── Dockerfile
