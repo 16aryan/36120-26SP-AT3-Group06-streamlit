@@ -35,6 +35,23 @@ def render_metric_card(label: str, value: str, delta: str = None, delta_color: s
     st.markdown(html, unsafe_allow_html=True)
 
 
+def render_html_table(df: pd.DataFrame):
+    headers = "".join([f'<th style="padding: 10px 14px; text-align: left; font-size: 0.82rem; font-weight: 600; color: #475569; background: #f8fafc; border-bottom: 2px solid #e2e8f0;">{col}</th>' for col in df.columns])
+    rows = []
+    for _, row in df.iterrows():
+        cells = "".join([f'<td style="padding: 10px 14px; font-size: 0.85rem; color: #1e293b; border-bottom: 1px solid #f1f5f9;">{val}</td>' for val in row])
+        rows.append(f'<tr style="background: #ffffff;">{cells}</tr>')
+    table_html = f"""
+    <div style="border: 1px solid #e2e8f0; border-radius: 8px; overflow-x: auto; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.04);">
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead><tr>{headers}</tr></thead>
+            <tbody>{"".join(rows)}</tbody>
+        </table>
+    </div>
+    """
+    st.markdown(table_html, unsafe_allow_html=True)
+
+
 def check_api_health(base_url: str):
     """Check if the backend FastAPI microservice is live and operational."""
     try:
@@ -385,7 +402,7 @@ def render_student_a_page(token: str, *args, **kwargs):
                 {"Feature": "20-Day Return", "Formula": "(Close_t - Close_t-20) / Close_t-20", "Value": "+0.0640"},
                 {"Feature": "Momentum Indicator", "Formula": "Close_t - Close_t-20", "Value": "+$5,018.90"},
             ]
-        st.dataframe(pd.DataFrame(f_table), use_container_width=True, hide_index=True)
+        render_html_table(pd.DataFrame(f_table))
 
     # ROW 4: Provenance Matrix & Model Governance
     prov_col, gov_col = st.columns([1, 1])
@@ -402,7 +419,7 @@ def render_student_a_page(token: str, *args, **kwargs):
             else:
                 badge = "🛡 Resilient Local Fallback"
             prov_items.append({"Feature": feat, "Source": badge, "Technical Route": src})
-        st.dataframe(pd.DataFrame(prov_items), use_container_width=True, hide_index=True)
+        render_html_table(pd.DataFrame(prov_items))
 
     with gov_col:
         st.subheader("🔍 Model Governance & Performance")
@@ -477,7 +494,7 @@ def render_student_a_page(token: str, *args, **kwargs):
         {"Model Architecture": "Default XGBoost Regressor", "Test RMSE": "15.418", "Test MAE": "11.664", "Test R²": "0.2240", "Benchmark Role": "Untuned (Overfit)"},
         {"Model Architecture": "Optuna-Tuned XGBoost", "Test RMSE": "13.774", "Test MAE": "10.290", "Test R²": "0.3807", "Benchmark Role": "🏆 Production Champion (+32.5% R² Gain)"},
     ]
-    st.dataframe(pd.DataFrame(benchmark_records), use_container_width=True, hide_index=True)
+    render_html_table(pd.DataFrame(benchmark_records))
 
     # ROW 7: Mathematical Formulation Expander
     with st.expander("📐 Mathematical Target Formulation & Leakage Prevention Architecture"):
