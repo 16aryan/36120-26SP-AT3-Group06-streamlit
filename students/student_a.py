@@ -444,17 +444,60 @@ def render_student_a_page(token: str, *args, **kwargs):
         "Evaluate model sensitivity and assess how shifting market regimes influence the forecasted **Asset Performance Index (API)**."
     )
 
-    with st.expander("🛠 Adjust Market Feature Inputs (Real-Time Simulation)", expanded=False):
+    with st.expander("🛠 Market Regime & Sensitivity Scenario Simulator", expanded=True):
+        st.caption("Select a predefined crypto macro scenario or test custom cross-student feature parameters:")
+
+        preset = st.selectbox(
+            "Select Scenario Preset:",
+            options=[
+                "Current Live Market Baseline",
+                "🚀 Strong Bull Expansion (+25% Return, +0.10 Trend, 2.0x Vol)",
+                "📉 Bear Liquidation (-20% Return, -0.15 Trend, High Volatility)",
+                "🦀 Sideways Range Consolidation (Flat Return, Low Vol)",
+                "⚡ Volume Spike Breakout (2.8x Vol Participation)",
+            ],
+            key="whatif_preset_choice",
+        )
+
+        if "Bull" in preset:
+            def_ret, def_trend, def_vol, def_rel = 0.25, 0.10, 0.03, 2.0
+        elif "Bear" in preset:
+            def_ret, def_trend, def_vol, def_rel = -0.20, -0.15, 0.12, 1.4
+        elif "Sideways" in preset:
+            def_ret, def_trend, def_vol, def_rel = 0.01, 0.01, 0.025, 0.8
+        elif "Volume" in preset:
+            def_ret, def_trend, def_vol, def_rel = 0.08, 0.05, 0.05, 2.8
+        else:
+            def_ret = round(float(owned_feats.get("Return20", 0.064)) if owned_feats else 0.064, 3)
+            def_trend = 0.03
+            def_vol = 0.04
+            def_rel = 1.1
+
         sim_col1, sim_col2, sim_col3, sim_col4 = st.columns(4)
-        current_ret20 = float(np.clip(float(owned_feats.get("Return20", 0.05)) * 100 if owned_feats else 5.0, -30.0, 50.0))
         with sim_col1:
-            sim_ret20 = st.slider("Return20 (Student A)", min_value=-30.0, max_value=50.0, value=current_ret20, step=1.0, format="%.1f%%") / 100.0
+            ret_opts = [-0.30, -0.20, -0.10, 0.0, 0.05, 0.10, 0.20, 0.30, 0.50]
+            if def_ret not in ret_opts:
+                ret_opts.append(def_ret)
+                ret_opts.sort()
+            sim_ret20 = st.selectbox("Return20 (Student A)", options=ret_opts, index=ret_opts.index(def_ret), format_func=lambda x: f"{x*100:+.1f}%", key="sel_sim_ret20")
         with sim_col2:
-            sim_trend = st.slider("TrendStrength (Student B)", min_value=-0.20, max_value=0.20, value=0.03, step=0.01, format="%.2f")
+            trend_opts = [-0.20, -0.15, -0.08, 0.0, 0.03, 0.08, 0.15, 0.20]
+            if def_trend not in trend_opts:
+                trend_opts.append(def_trend)
+                trend_opts.sort()
+            sim_trend = st.selectbox("TrendStrength (Student B)", options=trend_opts, index=trend_opts.index(def_trend), format_func=lambda x: f"{x:+.2f}", key="sel_sim_trend")
         with sim_col3:
-            sim_vol = st.slider("Volatility20 (Student C)", min_value=0.01, max_value=0.15, value=0.04, step=0.005, format="%.3f")
+            vol_opts = [0.015, 0.025, 0.04, 0.06, 0.09, 0.12, 0.15]
+            if def_vol not in vol_opts:
+                vol_opts.append(def_vol)
+                vol_opts.sort()
+            sim_vol = st.selectbox("Volatility20 (Student C)", options=vol_opts, index=vol_opts.index(def_vol), format_func=lambda x: f"{x:.3f}", key="sel_sim_vol")
         with sim_col4:
-            sim_relvol = st.slider("RelativeVolume (Student D)", min_value=0.2, max_value=3.0, value=1.1, step=0.1, format="%.1fx")
+            rel_opts = [0.4, 0.8, 1.1, 1.5, 2.0, 2.8]
+            if def_rel not in rel_opts:
+                rel_opts.append(def_rel)
+                rel_opts.sort()
+            sim_relvol = st.selectbox("RelativeVolume (Student D)", options=rel_opts, index=rel_opts.index(def_rel), format_func=lambda x: f"{x:.1f}x", key="sel_sim_rel")
 
         # Simulated API Score computation
         sim_rs = np.clip((sim_ret20 + 0.20) / 0.40, 0.0, 1.0)
