@@ -1,0 +1,30 @@
+# UTS 36120 Advanced Machine Learning Applications - Spring 2026
+# Assessment Task 3: Group 06 Repository & Deployment Registry
+
+Group Number: Group 06
+
+1. Shared Experimentation Repository:
+   Repository: https://github.com/16aryan/36120-26SP-AT3-Group06-experiments
+   Main Branch: main
+   Student A Branch: Student_A_26040826
+
+2. Shared Streamlit Frontend Repository:
+   Repository: https://github.com/16aryan/36120-26SP-AT3-Group06-streamlit
+   Main Branch: main
+   Deployed URL: [To be added upon Streamlit Cloud deployment]
+
+3. Student A (Aryan Goel - 26040826) - Asset Performance Analytics:
+   Repository: https://github.com/16aryan/36120-26SP-AT3-Group06-StudentA-26040826-api
+   Deployed URL: https://three6120-26sp-at3-group06-studenta.onrender.com
+
+4. Student B - Market Risk Analytics:
+   Repository: https://github.com/16aryan/36120-26SP-AT3-Group06-StudentB-api
+   Deployed URL: [Pending Student B deployment]
+
+5. Student C - Trend Detection Analytics:
+   Repository: https://github.com/16aryan/36120-26SP-AT3-Group06-StudentC-api
+   Deployed URL: [Pending Student C deployment]
+
+6. Student D - Trading Opportunity Analytics:
+   Repository: https://github.com/16aryan/36120-26SP-AT3-Group06-StudentD-api
+   Deployed URL: [Pending Student D deployment]

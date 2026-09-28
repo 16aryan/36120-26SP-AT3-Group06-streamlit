@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cryptocurrency-financial-intelligence-dashboard"
+version = "1.0.0"
+description = "UTS 36120 AT3 - Group 06 Streamlit Web Application"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "streamlit==1.59.0",
+    "pandas==2.2.2",
+    "requests>=2.32.0",
+    "plotly>=5.20.0",
+    "matplotlib==3.11.0",
+]
