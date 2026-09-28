@@ -99,6 +99,7 @@ with st.sidebar:
         options=list(SUPPORTED_TOKENS.keys()),
         format_func=lambda x: f"{x} - {SUPPORTED_TOKENS[x]['name']}",
         index=0,
+        key="main_crypto_token_selector",
     )
 
     st.markdown("---")
@@ -175,12 +176,13 @@ if render_student_d_page:
 
 tabs = st.tabs(tab_titles)
 df_market = fetch_live_market_data(selected_token)
+st.session_state["df_market"] = df_market
 
 with tabs[0]:
     render_homepage(selected_token, df_market)
 
 with tabs[1]:
-    render_student_a_page(selected_token)
+    render_student_a_page(selected_token, df_market=df_market)
 
 if render_student_b_page and len(tabs) > 2:
     with tabs[2]:
