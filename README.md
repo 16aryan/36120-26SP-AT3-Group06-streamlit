@@ -4,10 +4,17 @@
 
 ---
 
-## 👤 Student Profile
+## 👥 Group 06 Team Profile & Task Allocation
+- **Group:** Group 06 (UTS 36120 Spring 2026)
+- **Runtime Environment:** Python 3.12.13 (`streamlit==1.59.0`, `pandas==2.2.2`)
+- **Student A:** Aryan Goel (ID: `26040826`) – Asset Performance Analytics (Target: API)
+- **Student B:** [Team Member B] (ID: [Student ID B]) – Market Risk Analytics (Target: MRI)
+- **Student C:** [Team Member C] (ID: [Student ID C]) – Trend Detection Analytics (Target: TC)
+- **Student D:** [Team Member D] (ID: [Student ID D]) – Trading Opportunity Analytics (Target: TOR)
+
+### 👤 Student A Frontend Details
 - **Student Name:** Aryan Goel
 - **Student ID:** 26040826
-- **Group:** Group 06
 - **Assigned Role:** Student A – Asset Performance Analytics
 - **Assigned Target:** Asset Performance Index (API)
 - **Primary Algorithm:** XGBoost Regressor
@@ -32,7 +39,7 @@ Student A's dashboard page (`students/student_a.py`) communicates with the indep
 5. **Student A Owned Features Monitor (`POST /features`):**
    - Displays real-time values and mathematical formulas for `DailyReturn`, `Return5`, `Return20`, and `Momentum`.
 6. **Model Governance & Evaluation Metrics:**
-   - Out-of-sample metrics ($R^2 = 0.3807$, $\text{RMSE} = 13.77$), optimal Optuna hyperparameters, and time-series cross-validation details.
+   - Out-of-sample metrics ($R^2 = 0.3837$, $\text{RMSE} = 13.740$, $\text{MAE} = 10.259$), optimal Optuna hyperparameters, and time-series cross-validation details.
 7. **Resilient Offline Fallback:**
    - Implements robust error handling and cached prediction buffers if the backend service is spinning up or offline, ensuring zero UI downtime.
 

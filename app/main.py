@@ -15,8 +15,10 @@ if str(root_dir) not in sys.path:
 import urllib.request
 import json
 from datetime import datetime, timezone
+import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
+from plotly.subplots import make_subplots
 import streamlit as st
 
 from students.student_a import render_student_a_page
@@ -143,26 +145,57 @@ def render_homepage(token: str, df: pd.DataFrame):
         render_metric_card("Trading Volume", f"{latest['volume']:,.0f}")
 
     st.markdown("---")
-    st.subheader(f"📈 Student A Market Analytics: Price Dynamics & 20-Day Return Momentum")
+    st.subheader(f"📈 Group 06 Financial Intelligence: Four Student Analytics Visualisations ({token})")
+    st.caption("Each visualization corresponds to engineered features owned by a student within the distributed platform.")
 
-    df["DailyReturn"] = df["close"].pct_change() * 100
+    df["DailyReturn"] = df["close"].pct_change()
     df["Return20"] = df["close"].pct_change(20) * 100
+    df["MA5"] = df["close"].rolling(5).mean()
+    df["MA20"] = df["close"].rolling(20).mean()
+    df["TrendStrength"] = ((df["MA5"] / df["MA20"]) - 1.0) * 100
+    df["Volatility20"] = df["DailyReturn"].rolling(20).std() * 100
+    df["SMA20_Volume"] = df["volume"].rolling(20).mean()
+    df["RelativeVolume"] = np.where(df["SMA20_Volume"] > 0, df["volume"] / df["SMA20_Volume"], 1.0)
 
-    v_col1, v_col2 = st.columns(2)
-    with v_col1:
-        st.markdown("#### Historical Price Action (Close)")
-        fig_price = go.Figure()
-        fig_price.add_trace(go.Scatter(x=df["date"], y=df["close"], name="Close Price", line=dict(color="#2563eb", width=2)))
-        fig_price.update_layout(title=f"{token} Daily Close Price ($)", height=320, margin=dict(l=20, r=20, t=35, b=20))
-        st.plotly_chart(fig_price, use_container_width=True)
+    # 2x2 Grid: 4 Visualisations (1 per student)
+    row1_c1, row1_c2 = st.columns(2)
+    with row1_c1:
+        st.markdown("#### 🟢 Visualisation 1 (Student A): Price Action & Return Momentum (`Return20`)")
+        fig_a = make_subplots(specs=[[{"secondary_y": True}]])
+        fig_a.add_trace(go.Scatter(x=df["date"], y=df["close"], name="Close Price ($)", line=dict(color="#2563eb", width=2)), secondary_y=False)
+        fig_a.add_trace(go.Scatter(x=df["date"], y=df["Return20"], name="Return20 (%)", line=dict(color="#10b981", width=1.8, dash="dot")), secondary_y=True)
+        fig_a.add_hline(y=0.0, line_dash="dash", line_color="gray", secondary_y=True)
+        fig_a.update_layout(title="Student A Feature: Price & 20-Day Momentum", height=320, margin=dict(l=20, r=20, t=35, b=20), hovermode="x unified")
+        st.plotly_chart(fig_a, use_container_width=True)
 
-    with v_col2:
-        st.markdown("#### Student A Feature: 20-Day Return Momentum (Return20)")
-        fig_ret = go.Figure()
-        fig_ret.add_trace(go.Scatter(x=df["date"], y=df["Return20"], name="Return20 (%)", line=dict(color="#10b981", width=2)))
-        fig_ret.add_hline(y=0.0, line_dash="dash", line_color="gray")
-        fig_ret.update_layout(title=f"20-Day Return Momentum (%) [Owned by Student A]", height=320, margin=dict(l=20, r=20, t=35, b=20))
-        st.plotly_chart(fig_ret, use_container_width=True)
+    with row1_c2:
+        st.markdown("#### 🔴 Visualisation 2 (Student B): Moving Averages & Trend Strength (`MA5`, `MA20`)")
+        fig_b = make_subplots(specs=[[{"secondary_y": True}]])
+        fig_b.add_trace(go.Scatter(x=df["date"], y=df["close"], name="Close", line=dict(color="#64748b", width=1)), secondary_y=False)
+        fig_b.add_trace(go.Scatter(x=df["date"], y=df["MA5"], name="MA5", line=dict(color="#f97316", width=2)), secondary_y=False)
+        fig_b.add_trace(go.Scatter(x=df["date"], y=df["MA20"], name="MA20", line=dict(color="#dc2626", width=2)), secondary_y=False)
+        fig_b.add_trace(go.Scatter(x=df["date"], y=df["TrendStrength"], name="TrendStrength (%)", line=dict(color="#e11d48", width=1.5, dash="dot")), secondary_y=True)
+        fig_b.update_layout(title="Student B Feature: 5-Day vs 20-Day Trend Dynamics", height=320, margin=dict(l=20, r=20, t=35, b=20), hovermode="x unified")
+        st.plotly_chart(fig_b, use_container_width=True)
+
+    row2_c1, row2_c2 = st.columns(2)
+    with row2_c1:
+        st.markdown("#### 🟣 Visualisation 3 (Student C): 20-Day Rolling Volatility (`Volatility20`)")
+        fig_c = go.Figure()
+        fig_c.add_trace(go.Scatter(x=df["date"], y=df["Volatility20"], name="Volatility20 (%)", fill="tozeroy", line=dict(color="#8b5cf6", width=2)))
+        fig_c.add_hline(y=5.0, line_dash="dash", line_color="#ef4444", annotation_text="High Volatility Threshold (5%)")
+        fig_c.update_layout(title="Student C Feature: 20-Day Rolling Standard Deviation", height=320, margin=dict(l=20, r=20, t=35, b=20))
+        st.plotly_chart(fig_c, use_container_width=True)
+
+    with row2_c2:
+        st.markdown("#### 🟩 Visualisation 4 (Student D): Daily Volume & 20-Day Volume SMA (`RelativeVolume`)")
+        fig_d = make_subplots(specs=[[{"secondary_y": True}]])
+        fig_d.add_trace(go.Bar(x=df["date"], y=df["volume"], name="Daily Volume", marker_color="#cbd5e1"), secondary_y=False)
+        fig_d.add_trace(go.Scatter(x=df["date"], y=df["SMA20_Volume"], name="SMA20 Volume", line=dict(color="#059669", width=2)), secondary_y=False)
+        fig_d.add_trace(go.Scatter(x=df["date"], y=df["RelativeVolume"], name="RelativeVolume Ratio", line=dict(color="#10b981", width=1.8, dash="dot")), secondary_y=True)
+        fig_d.add_hline(y=1.0, line_dash="dash", line_color="gray", secondary_y=True)
+        fig_d.update_layout(title="Student D Feature: Volume Participation & Moving Average", height=320, margin=dict(l=20, r=20, t=35, b=20), hovermode="x unified")
+        st.plotly_chart(fig_d, use_container_width=True)
 
 
 # --- DYNAMIC TABS BASED ON AVAILABLE MODULES ---

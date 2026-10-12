@@ -11,3 +11,5 @@ Thumbs.db
 .idea/
 .vscode/
 .streamlit/secrets.toml
+*.log
+*.zip

@@ -365,7 +365,7 @@ def render_student_a_page(token: str, *args, **kwargs):
         if meta and "feature_importance" in meta:
             feat_imp = meta["feature_importance"]
         else:
-            feat_imp = {"Return20": 0.4095, "TrendStrength": 0.4039, "Volatility20": 0.1135, "RelativeVolume": 0.0731}
+            feat_imp = {"TrendStrength": 0.4107, "Return20": 0.3842, "Volatility20": 0.1195, "RelativeVolume": 0.0856}
 
         df_imp = pd.DataFrame(list(feat_imp.items()), columns=["Feature", "Contribution"]).sort_values("Contribution", ascending=True)
         fig_bar = go.Figure(
@@ -427,15 +427,15 @@ def render_student_a_page(token: str, *args, **kwargs):
         st.markdown(f"""
         - **Algorithm:** XGBoost Regressor (`xgboost==3.3.0`)
         - **Search Space Tuning:** Optuna with 5-Fold `TimeSeriesSplit` (40 trials)
-        - **Optimal Parameters:** `max_depth=2`, `n_estimators=100`, `learning_rate=0.0355`, `subsample=0.8`, `colsample_bytree=0.6`
+        - **Optimal Parameters:** `max_depth=2`, `n_estimators=100`, `learning_rate=0.0243`, `subsample=0.6`, `colsample_bytree=0.7`, `min_child_weight=6`
         """)
         m1, m2, m3 = st.columns(3)
         with m1:
-            render_metric_card("Test RMSE", f"{eval_metrics.get('test_rmse', 13.77):.3f}", "-0.99 vs Naive Baseline", "#10b981")
+            render_metric_card("Test RMSE", f"{eval_metrics.get('test_rmse', 13.74):.3f}", "-1.03 vs Naive Baseline", "#10b981")
         with m2:
-            render_metric_card("Test MAE", f"{eval_metrics.get('test_mae', 10.29):.3f}", "-1.11 vs Naive Baseline", "#10b981")
+            render_metric_card("Test MAE", f"{eval_metrics.get('test_mae', 10.26):.3f}", "-1.15 vs Naive Baseline", "#10b981")
         with m3:
-            render_metric_card("Test R² Score", f"{eval_metrics.get('test_r2', 0.3807):.4f}", "+32.5% Relative Gain", "#10b981")
+            render_metric_card("Test R² Score", f"{eval_metrics.get('test_r2', 0.3837):.4f}", "+33.5% Relative Gain", "#10b981")
 
     # ROW 5: Interactive What-If Sensitivity Simulator
     st.markdown("---")
