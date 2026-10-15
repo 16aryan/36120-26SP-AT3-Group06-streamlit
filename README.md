@@ -8,7 +8,7 @@
 - **Group:** Group 06 (UTS 36120 Spring 2026)
 - **Runtime Environment:** Python 3.12.13 (`streamlit==1.59.0`, `pandas==2.2.2`)
 - **Student A:** Aryan Goel (ID: `26040826`) – Asset Performance Analytics (Target: API)
-- **Student B:** [Team Member B] (ID: [Student ID B]) – Market Risk Analytics (Target: MRI)
+- **Student B:** Dhruv Sharma (ID: `25974991`) – Market Risk Analytics (Target: MRI)
 - **Student C:** [Team Member C] (ID: [Student ID C]) – Trend Detection Analytics (Target: TC)
 - **Student D:** [Team Member D] (ID: [Student ID D]) – Trading Opportunity Analytics (Target: TOR)
 
@@ -70,4 +70,39 @@ Open your browser to `http://localhost:8501`.
 ├── github.txt
 ├── README.md
 └── .gitignore
+```
+
+---
+
+## Student B: Market Risk Analytics Frontend (Dhruv Sharma - 25974991)
+
+- **Page:** `students/student_b.py` (`render_student_b_page`); the home page's Visualisation 2 shows Student B's MA5, MA20 and TrendStrength
+- **Backend:** Student B FastAPI service on Render (`https://at3-group06-studentb-mri-api.onrender.com`),
+  overridable with the `STUDENT_B_API_URL` environment variable
+- **Model:** LightGBM Regressor forecasting the Market Risk Index (0-100) 7 days ahead
+
+What the page shows, and where each piece comes from:
+
+| Element | Source |
+|---|---|
+| Forecast MRI (t+7), risk band, 80% interval, MRI today | `POST /predict` |
+| Risk gauge | `POST /predict` |
+| Realised MRI by component (volatility, drawdown, downside return, gap) with the forecast point | Kraken candles already loaded by the home page (descriptive formula, no model inference) |
+| "Why this forecast": per-feature TreeSHAP contributions around the CarryMRI anchor | `POST /predict` → `explanation` |
+| Global feature importance (normalised split gain) | `GET /model-metadata` |
+| Model inputs with their source (Student A API, Student C API, missing) and peer status | `POST /predict` |
+| Student B owned features: MA5, MA20, TrendStrength | `POST /features` |
+| Forecast vs today across all 8 tokens (on demand) | `POST /predict` per token |
+| Held-out test metrics against persistence and carry-forward baselines | `GET /model-metadata` |
+
+**Failure handling.** If the API is asleep, the page waits up to 60 seconds and says so. If it is down, the
+page shows a clear error and hides the forecast instead of showing invented numbers; the realised-risk chart
+still renders from live Kraken data. If Student A or Student C is unavailable, the API still answers, and
+the page lists which inputs were missing.
+
+Run locally against a local API:
+
+```bash
+pip install -r requirements.txt
+STUDENT_B_API_URL=http://localhost:8000 streamlit run app/main.py
 ```

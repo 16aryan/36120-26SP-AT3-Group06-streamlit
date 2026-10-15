@@ -17,9 +17,10 @@ Group Number: Group 06
    Repository: https://github.com/16aryan/36120-26SP-AT3-Group06-StudentA-26040826-api
    Deployed URL: https://three6120-26sp-at3-group06-studenta.onrender.com
 
-4. Student B - Market Risk Analytics:
-   Repository: https://github.com/16aryan/36120-26SP-AT3-Group06-StudentB-api
-   Deployed URL: [Pending Student B deployment]
+4. Student B (Dhruv Sharma - 25974991) - Market Risk Analytics:
+   Repository: https://github.com/OPSdrag/36120-26SP-AT3-Group06-StudentB-25974991-api
+   Deployed URL: https://at3-group06-studentb-mri-api.onrender.com
+   Experiment Branch: Student_B_25974991
 
 5. Student C - Trend Detection Analytics:
    Repository: https://github.com/16aryan/36120-26SP-AT3-Group06-StudentC-api
