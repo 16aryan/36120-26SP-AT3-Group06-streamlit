@@ -9,7 +9,8 @@ import plotly.graph_objects as go
 import requests
 import streamlit as st
 
-API_URL = os.getenv("STUDENT_D_API_URL", "").rstrip("/")
+DEFAULT_API_URL = "https://three6120-26sp-at3-group06-studentd.onrender.com"
+API_URL = (os.getenv("STUDENT_D_API_URL") or DEFAULT_API_URL).rstrip("/")
 LABELS = ["Strong Sell", "Sell", "Hold", "Buy", "Strong Buy"]
 COLORS = {"Strong Sell": "#b91c1c", "Sell": "#ea580c", "Hold": "#64748b",
           "Buy": "#059669", "Strong Buy": "#047857"}
