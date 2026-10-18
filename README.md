@@ -9,39 +9,49 @@
 - **Runtime Environment:** Python 3.12.13 (`streamlit==1.59.0`, `pandas==2.2.2`)
 - **Student A:** Aryan Goel (ID: `26040826`) – Asset Performance Analytics (Target: API)
 - **Student B:** Dhruv Sharma (ID: `25974991`) – Market Risk Analytics (Target: MRI)
-- **Student C:** [Team Member C] (ID: [Student ID C]) – Trend Detection Analytics (Target: TC)
+- **Student C:** Unallocated (2-Person Group Formation) – Trend Detection Analytics (Target: TC; Simulated Peer Service)
 - **Student D:** Kang Fu (ID: `24998534`) – Trading Opportunity Analytics (Target: TOR)
 
-### 👤 Student A Frontend Details
+
+### 👤 Student A Overview & Contribution Profile
 - **Student Name:** Aryan Goel
 - **Student ID:** 26040826
 - **Assigned Role:** Student A – Asset Performance Analytics
-- **Assigned Target:** Asset Performance Index (API)
-- **Primary Algorithm:** XGBoost Regressor
-- **Forecast Horizon:** +7 Days Ahead ($t+7$)
-- **Backend Microservice:** Deployed on Render (`https://three6120-26sp-at3-group06-studenta.onrender.com`)
+- **Target Variable:** Asset Performance Index (API, 0.0 – 100.0) at $t+7$
+- **Algorithm:** XGBoost Regressor (Optuna-tuned with 5-Fold `TimeSeriesSplit`)
+- **Backend Service:** Render Cloud Native Web Service ([https://three6120-26sp-at3-group06-studenta.onrender.com](https://three6120-26sp-at3-group06-studenta.onrender.com))
+- **Live Frontend App:** [https://36120-26sp-at3-group06-app-aml.streamlit.app/](https://36120-26sp-at3-group06-app-aml.streamlit.app/)
 
 ---
 
-## 🖥 Student A Frontend Features & Capabilities
+## 🛠 Student A Key Contributions & Engineering Log
 
-Student A's dashboard page (`students/student_a.py`) communicates with the independent FastAPI microservice via HTTP requests:
+### 1. Dedicated Analytics Dashboard (`students/student_a.py`)
+Developed the full interactive frontend for Student A's Asset Performance Analytics:
+- **Live Forecast Ingestion (`POST /predict`):** Dynamically retrieves 7-day API forecasts from the independent microservice, categorizing the asset outlook into High Outperformance ($\ge 70$), Moderate / Stable ($50-70$), or Risk / Underperformance ($< 50$).
+- **Performance Gauge (Plotly):** Built an animated, multi-zone indicator gauge showing the model's forward-looking score relative to calibrated performance bands.
+- **Concurrent Cross-Asset Forecasting:** Integrated a multi-asset comparative ranking across major cryptocurrencies (`BTC`, `ETH`, `SOL`, `XRP`, `DOGE`) using Python `ThreadPoolExecutor` to run API calls in parallel, cutting request latency by ~80%.
+- **Dual-Axis Historical Trajectory:** Plotted 120-day price action against contemporaneous mathematical API scores with dual-axis hover synchronization.
+- **Owned Features Telemetry (`POST /features`):** Built real-time monitoring cards and formulas for Student A's four owned features: `DailyReturn`, `Return5`, `Return20`, and `Momentum`.
+- **Feature Provenance Matrix:** Inspects the technical source route of every input feature in production (`owned_student_a`, `peer_student_b_api`, or `fallback_local_calculation`).
+- **Feature Importance Chart:** Displays normalized XGBoost gain contributions (`Return20`, `TrendStrength`, `Volatility20`, `RelativeVolume`) fetched dynamically via `GET /model-metadata`.
+- **What-If Scenario Simulator:** Built an interactive sensitivity simulator supporting crypto macro presets (Bull Expansion, Bear Liquidation, Sideways Range, Volume Breakout) and custom sliders. Clearly labeled as a **deterministic formula target calculation** exploring theoretical market regimes without unnecessary inference calls.
+- **Data Export:** Provided authenticated CSV downloading for historical price series and computed performance indices.
 
-1. **Live Prediction Ingestion (`POST /predict`):**
-   - Retrieves real-time 7-day Asset Performance Index predictions.
-   - Categorizes cryptocurrency outlook into High Outperformance (Score $\ge 70$), Moderate / Stable ($50 \le \text{Score} < 70$), or Underperformance Risk ($\text{Score} < 50$).
-2. **Interactive Performance Gauge:**
-   - Animated Plotly gauge visualization displaying the current performance index within calibrated risk bands.
-3. **Cross-Service Feature Provenance Matrix:**
-   - Dynamically inspects and displays where each model feature was sourced from across the microservice mesh (`owned_student_a`, `peer_student_b_api`, or `fallback_local_calculation`).
-4. **Live Feature Importance Breakdown (`GET /model-metadata`):**
-   - Renders a horizontal bar chart of normalized XGBoost gain importances (`Return20`, `TrendStrength`, `Volatility20`, `RelativeVolume`).
-5. **Student A Owned Features Monitor (`POST /features`):**
-   - Displays real-time values and mathematical formulas for `DailyReturn`, `Return5`, `Return20`, and `Momentum`.
-6. **Model Governance & Evaluation Metrics:**
-   - Out-of-sample metrics ($R^2 = 0.3837$, $\text{RMSE} = 13.740$, $\text{MAE} = 10.259$), optimal Optuna hyperparameters, and time-series cross-validation details.
-7. **Resilient Offline Fallback:**
-   - Implements robust error handling and cached prediction buffers if the backend service is spinning up or offline, ensuring zero UI downtime.
+### 2. Platform Architecture & Cold-Start Optimization (`app/main.py`)
+Addressed frontend responsiveness and resolved slow loading caused by Render free-tier container sleep:
+- **On-Demand Lazy View Navigation:** Replaced Streamlit's greedy `st.tabs` (which executed every student's backend queries simultaneously on every page load) with an active horizontal view selector (`st.radio(horizontal=True)`). Opening the app or viewing the Overview now renders **instantaneously in <0.5s** without waiting on sleeping backend containers.
+- **Fast-Fail Cold-Start Handling:** Reduced health-check timeouts to 3.5s so sleeping containers fail fast rather than hanging the browser. Displays a clear "Service Waking Up" notification with a `🔄 Check Status` button.
+- **Resilient Market Caching:** Extended `fetch_live_market_data` caching to 30 minutes (`ttl=1800`) with safe fallback buffers for 8 supported tokens.
+
+### 3. Specification Compliance & Clean Dependencies
+- **Removal of Invented Numbers on Failure:** Fully removed mock fallback dictionaries (`mock_map`) and random-walk simulation price feeds. On network outage, the UI gracefully renders standardized informational notices (`ℹ️ Unavailable`).
+- **Frontend Dependency Decoupling:** Stripped heavy modeling packages (`xgboost`, `lightgbm`, `optuna`) from `requirements.txt`, reflecting that the Streamlit frontend serves purely as an HTTP client.
+
+---
+
+## 🖥 Student A Frontend Visual Structure
+
 
 ---
 

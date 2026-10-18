@@ -83,7 +83,7 @@ def _post(path: str, payload: dict, timeout: float):
 def check_health() -> tuple[bool, float | None, str]:
     try:
         start = time.perf_counter()
-        status, body = _get("/health", timeout=60)  # Render free tier can take ~50 s to wake
+        status, body = _get("/health", timeout=3.5)  # Fast fail if sleeping
         latency = (time.perf_counter() - start) * 1000
         return status == 200, latency, body.get("status", "")
     except (requests.RequestException, ValueError) as exc:
@@ -93,7 +93,7 @@ def check_health() -> tuple[bool, float | None, str]:
 @st.cache_data(ttl=300, show_spinner=False)
 def fetch_prediction(token: str) -> tuple[dict | None, str | None]:
     try:
-        status, body = _post("/predict", {"token": token, "forecast_horizon": 7}, timeout=60)
+        status, body = _post("/predict", {"token": token, "forecast_horizon": 7}, timeout=5.0)
         return (body, None) if status == 200 else (None, body.get("error", f"HTTP {status}"))
     except (requests.RequestException, ValueError) as exc:
         return None, f"{type(exc).__name__}: service unreachable"
@@ -102,7 +102,7 @@ def fetch_prediction(token: str) -> tuple[dict | None, str | None]:
 @st.cache_data(ttl=300, show_spinner=False)
 def fetch_features(token: str) -> dict | None:
     try:
-        status, body = _post("/features", {"token": token}, timeout=30)
+        status, body = _post("/features", {"token": token}, timeout=4.0)
         return body if status == 200 else None
     except (requests.RequestException, ValueError):
         return None
@@ -111,7 +111,7 @@ def fetch_features(token: str) -> dict | None:
 @st.cache_data(ttl=1800, show_spinner=False)
 def fetch_metadata() -> dict | None:
     try:
-        status, body = _get("/model-metadata", timeout=30)
+        status, body = _get("/model-metadata", timeout=4.0)
         return body if status == 200 else None
     except (requests.RequestException, ValueError):
         return None
