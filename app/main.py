@@ -41,7 +41,7 @@ except ImportError:
 
 # Page Configuration
 st.set_page_config(
-    page_title="Asset Performance Analytics | Student A (26040826)",
+    page_title="Group 06 Cryptocurrency Financial Intelligence",
     page_icon="🪙",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -217,14 +217,9 @@ with tabs[0]:
 with tabs[1]:
     render_student_a_page(selected_token)
 
-if render_student_b_page and len(tabs) > 2:
-    with tabs[2]:
-        render_student_b_page(selected_token)
-
-if render_student_c_page and len(tabs) > 3:
-    with tabs[3]:
-        render_student_c_page(selected_token)
-
-if render_student_d_page and len(tabs) > 4:
-    with tabs[4]:
-        render_student_d_page(selected_token)
+next_tab = 2
+for page in (render_student_b_page, render_student_c_page, render_student_d_page):
+    if page:
+        with tabs[next_tab]:
+            page(selected_token)
+        next_tab += 1

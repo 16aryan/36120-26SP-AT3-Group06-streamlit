@@ -10,7 +10,7 @@
 - **Student A:** Aryan Goel (ID: `26040826`) – Asset Performance Analytics (Target: API)
 - **Student B:** Dhruv Sharma (ID: `25974991`) – Market Risk Analytics (Target: MRI)
 - **Student C:** [Team Member C] (ID: [Student ID C]) – Trend Detection Analytics (Target: TC)
-- **Student D:** [Team Member D] (ID: [Student ID D]) – Trading Opportunity Analytics (Target: TOR)
+- **Student D:** Kang Fu (ID: `24998534`) – Trading Opportunity Analytics (Target: TOR)
 
 ### 👤 Student A Frontend Details
 - **Student Name:** Aryan Goel
@@ -106,3 +106,7 @@ Run locally against a local API:
 pip install -r requirements.txt
 STUDENT_B_API_URL=http://localhost:8000 streamlit run app/main.py
 ```
+
+# Student D integration (24998534)
+
+The Trading Opportunity Rating tab calls Student D's independent FastAPI service only; the Streamlit app does not load a model or compute TOR predictions. Configure `STUDENT_D_API_URL` to the public Render base URL before deployment. If it is missing or unavailable, the page retains a descriptive volume chart and clearly states that no forecast is available. The homepage already includes Student D's `SMA20(Volume)` and `RelativeVolume` visualization.
