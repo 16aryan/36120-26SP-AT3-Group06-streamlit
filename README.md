@@ -9,8 +9,9 @@
 - **Runtime Environment:** Python 3.12.13 (`streamlit==1.59.0`, `pandas==2.2.2`)
 - **Student A:** Aryan Goel (ID: `26040826`) – Asset Performance Analytics (Target: API)
 - **Student B:** Dhruv Sharma (ID: `25974991`) – Market Risk Analytics (Target: MRI)
-- **Student C:** [Team Member C] (ID: [Student ID C]) – Trend Detection Analytics (Target: TC)
-- **Student D:** [Team Member D] (ID: [Student ID D]) – Trading Opportunity Analytics (Target: TOR)
+- **Student C:** Unallocated (2-Person Group Formation) – Trend Detection Analytics (Target: TC; Simulated Peer Service)
+- **Student D:** Unallocated (2-Person Group Formation) – Trading Opportunity Analytics (Target: TOR; Simulated Peer Service)
+
 
 ### 👤 Student A Frontend Details
 - **Student Name:** Aryan Goel

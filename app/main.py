@@ -60,14 +60,14 @@ SUPPORTED_TOKENS = {
 }
 
 
-@st.cache_data(ttl=600)
+@st.cache_data(ttl=1800)
 def fetch_live_market_data(token: str) -> pd.DataFrame:
-    """Dynamically fetch daily OHLCV from Kraken REST API."""
+    """Dynamically fetch daily OHLCV from Kraken REST API with 30-minute caching."""
     pair = SUPPORTED_TOKENS.get(token, {}).get("kraken_pair", "XXBTZUSD")
     url = f"https://api.kraken.com/0/public/OHLC?pair={pair}&interval=1440"
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Streamlit-App/1.0)"})
-        with urllib.request.urlopen(req, timeout=10) as resp:
+        with urllib.request.urlopen(req, timeout=5) as resp:
             data = json.loads(resp.read().decode())
             keys = [k for k in data.get("result", {}).keys() if k != "last"]
             raw_candles = data["result"][keys[0]]
@@ -90,6 +90,7 @@ def fetch_live_market_data(token: str) -> pd.DataFrame:
             "close": 65500,
             "volume": 12000,
         })
+
 
 
 # --- SIDEBAR CONTROLS ---
@@ -198,7 +199,7 @@ def render_homepage(token: str, df: pd.DataFrame):
         st.plotly_chart(fig_d, use_container_width=True)
 
 
-# --- DYNAMIC TABS BASED ON AVAILABLE MODULES ---
+# --- DYNAMIC NAVIGATION (LAZY-LOADED FOR INSTANT APP STARTUP) ---
 tab_titles = ["🏠 Market Overview", "🟢 Asset Performance Index (Student A)"]
 if render_student_b_page:
     tab_titles.append("🔴 Market Risk Index (Student B)")
@@ -207,24 +208,29 @@ if render_student_c_page:
 if render_student_d_page:
     tab_titles.append("🟩 Trading Opportunity Rating (Student D)")
 
-tabs = st.tabs(tab_titles)
+# Modern horizontal navigation tabs (renders active view on demand so sleeping services never block app opening)
+active_view = st.radio(
+    "Select Platform View:",
+    options=tab_titles,
+    index=0,
+    horizontal=True,
+    label_visibility="collapsed",
+    key="active_view_selector",
+)
+
+st.markdown("<div style='margin-bottom: 12px;'></div>", unsafe_allow_html=True)
+
 df_market = fetch_live_market_data(selected_token)
 st.session_state["df_market"] = df_market
 
-with tabs[0]:
+if active_view == tab_titles[0]:
     render_homepage(selected_token, df_market)
-
-with tabs[1]:
+elif active_view == tab_titles[1]:
     render_student_a_page(selected_token)
+elif len(tab_titles) > 2 and active_view == tab_titles[2]:
+    render_student_b_page(selected_token)
+elif len(tab_titles) > 3 and active_view == tab_titles[3]:
+    render_student_c_page(selected_token)
+elif len(tab_titles) > 4 and active_view == tab_titles[4]:
+    render_student_d_page(selected_token)
 
-if render_student_b_page and len(tabs) > 2:
-    with tabs[2]:
-        render_student_b_page(selected_token)
-
-if render_student_c_page and len(tabs) > 3:
-    with tabs[3]:
-        render_student_c_page(selected_token)
-
-if render_student_d_page and len(tabs) > 4:
-    with tabs[4]:
-        render_student_d_page(selected_token)

@@ -23,9 +23,12 @@ Group Number: Group 06
    Experiment Branch: Student_B_25974991
 
 5. Student C - Trend Detection Analytics:
+   Role: Unallocated (2-Person Group Allocation; Simulated Peer Service)
    Repository: https://github.com/16aryan/36120-26SP-AT3-Group06-StudentC-api
-   Deployed URL: [Pending Student C deployment]
+   Deployed URL: https://three6120-26sp-at3-group06-studentc.onrender.com
 
 6. Student D - Trading Opportunity Analytics:
+   Role: Unallocated (2-Person Group Allocation; Simulated Peer Service)
    Repository: https://github.com/16aryan/36120-26SP-AT3-Group06-StudentD-api
-   Deployed URL: [Pending Student D deployment]
+   Deployed URL: https://three6120-26sp-at3-group06-studentd.onrender.com
+

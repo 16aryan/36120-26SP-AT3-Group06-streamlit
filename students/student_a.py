@@ -53,10 +53,10 @@ def render_html_table(df: pd.DataFrame):
 
 
 def check_api_health(base_url: str):
-    """Check if the backend FastAPI microservice is live and operational."""
+    """Check if the backend FastAPI microservice is live and operational with fast fail."""
     try:
         start_time = time.time()
-        resp = requests.get(f"{base_url}/health", timeout=5)
+        resp = requests.get(f"{base_url}/health", timeout=3.5)
         latency = round((time.time() - start_time) * 1000, 1)
         if resp.status_code == 200:
             return True, latency, resp.json()
@@ -65,14 +65,14 @@ def check_api_health(base_url: str):
         return False, None, None
 
 
-@st.cache_data(ttl=120)
+@st.cache_data(ttl=300)
 def fetch_api_prediction(base_url: str, token: str):
     """Retrieve 7-day Asset Performance Index forecast from the microservice."""
     try:
         resp = requests.post(
             f"{base_url}/predict",
             json={"token": token, "forecast_horizon": 7},
-            timeout=8,
+            timeout=5.0,
         )
         if resp.status_code == 200:
             return resp.json(), None
@@ -81,18 +81,24 @@ def fetch_api_prediction(base_url: str, token: str):
         return None, str(exc)
 
 
-@st.cache_data(ttl=300)
+@st.cache_data(ttl=600)
 def fetch_multi_asset_predictions(base_url: str, tokens: tuple):
-    """Fetch 7-day forecasts for multiple assets for comparative market analysis."""
+    """Fetch 7-day forecasts for multiple assets concurrently in parallel threads."""
+    import concurrent.futures
     results = {}
-    for tok in tokens:
-        data, err = fetch_api_prediction(base_url, tok)
-        if data:
-            results[tok] = float(data.get("prediction", 50.0))
-        else:
-            # Resilient fallback values based on latest market calibration
-            mock_map = {"BTC": 59.17, "ETH": 58.45, "SOL": 62.30, "XRP": 54.10, "DOGE": 48.80}
-            results[tok] = mock_map.get(tok, 52.0)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=len(tokens)) as executor:
+        future_map = {
+            executor.submit(fetch_api_prediction, base_url, tok): tok
+            for tok in tokens
+        }
+        for future in concurrent.futures.as_completed(future_map):
+            tok = future_map[future]
+            try:
+                data, err = future.result()
+                if data and "prediction" in data:
+                    results[tok] = float(data["prediction"])
+            except Exception:
+                pass
     return results
 
 
@@ -165,51 +171,61 @@ def render_student_a_page(token: str, *args, **kwargs):
             st.success(f"🟢 Live FastAPI Microservice connected on Render (`{API_URL}`) — Latency: {latency} ms")
         else:
             st.warning(
-                f"🟡 Backend service waking up on Render free tier (`{API_URL}`). "
-                "Serving resilient cached prediction buffer."
+                f"🟡 Backend service is waking up on Render free tier (`{API_URL}`). "
+                "Free tier instances automatically spin down after inactivity and take ~30–45s to wake. "
+                "A wake-up request has been dispatched. Please click '🔄 Check Status' in a moment."
             )
     with status_col2:
-        if st.button("🔄 Refresh Prediction", key="refresh_pred_btn"):
+        if st.button("🔄 Check Status", key="refresh_pred_btn"):
+            fetch_api_prediction.clear()
+            fetch_multi_asset_predictions.clear()
             st.rerun()
 
-    # Retrieve Live Prediction from API
-    pred_data, error_msg = fetch_api_prediction(API_URL, token)
+    # Retrieve Live Prediction from API only if service is live
+    if is_live:
+        pred_data, error_msg = fetch_api_prediction(API_URL, token)
+    else:
+        pred_data, error_msg = None, "Service waking up on Render free tier"
 
-    if pred_data:
-        pred_value = float(pred_data.get("prediction", 59.17))
-        pred_date = pred_data.get("prediction_date", "2026-09-28")
-        model_name = pred_data.get("model_used", "XGBoost Regressor")
+    if pred_data and "prediction" in pred_data:
+        pred_value = float(pred_data["prediction"])
+        pred_date = str(pred_data.get("prediction_date", "Latest"))
+        model_name = str(pred_data.get("model_used", "XGBoost Regressor"))
         provenance = pred_data.get("feature_sources", {})
     else:
-        pred_value = 59.17
-        pred_date = "2026-09-28"
-        model_name = "XGBoost Regressor (Cached Snapshot)"
-        provenance = {
-            "Return20": "owned_student_a",
-            "TrendStrength": "fallback_local_calculation",
-            "Volatility20": "fallback_local_calculation",
-            "RelativeVolume": "fallback_local_calculation",
-        }
+        pred_value = None
+        pred_date = "Unavailable"
+        model_name = "Service Waking Up (Render)" if not is_live else "Inference Unavailable"
+        provenance = {}
 
     # Top Metrics Bar
     m_col1, m_col2, m_col3 = st.columns(3)
     with m_col1:
-        if pred_value >= 70:
-            rating_label = "🟢 High Outperformance Expected"
-            color_hex = "#10b981"
-        elif pred_value >= 50:
-            rating_label = "🟡 Moderate / Stable Outlook"
-            color_hex = "#f59e0b"
-        else:
-            rating_label = "🔴 Weak / Underperformance Risk"
-            color_hex = "#ef4444"
+        if pred_value is not None:
+            if pred_value >= 70:
+                rating_label = "🟢 High Outperformance Expected"
+                color_hex = "#10b981"
+            elif pred_value >= 50:
+                rating_label = "🟡 Moderate / Stable Outlook"
+                color_hex = "#f59e0b"
+            else:
+                rating_label = "🔴 Weak / Underperformance Risk"
+                color_hex = "#ef4444"
 
-        render_metric_card(
-            label=f"7-Day Forecast: Asset Performance Index ({token})",
-            value=f"{pred_value:.1f} / 100",
-            delta=rating_label,
-            delta_color=color_hex,
-        )
+            render_metric_card(
+                label=f"7-Day Forecast: Asset Performance Index ({token})",
+                value=f"{pred_value:.1f} / 100",
+                delta=rating_label,
+                delta_color=color_hex,
+            )
+        else:
+            color_hex = "#ea580c"
+            render_metric_card(
+                label=f"7-Day Forecast: Asset Performance Index ({token})",
+                value="Unavailable",
+                delta="Service Waking Up" if not is_live else "Forecast Offline",
+                delta_color="#ea580c",
+            )
 
     with m_col2:
         render_metric_card(
@@ -234,61 +250,71 @@ def render_student_a_page(token: str, *args, **kwargs):
 
     with viz_col1:
         st.subheader("🎯 Performance Gauge")
-        gauge_fig = go.Figure(
-            go.Indicator(
-                mode="gauge+number",
-                value=pred_value,
-                domain={"x": [0, 1], "y": [0, 1]},
-                title={"text": f"{token} 7-Day Performance Index", "font": {"size": 15}},
-                gauge={
-                    "axis": {"range": [0, 100], "tickwidth": 1, "tickcolor": "darkblue"},
-                    "bar": {"color": color_hex},
-                    "bgcolor": "white",
-                    "borderwidth": 2,
-                    "bordercolor": "gray",
-                    "steps": [
-                        {"range": [0, 45], "color": "#fee2e2"},
-                        {"range": [45, 65], "color": "#fef3c7"},
-                        {"range": [65, 100], "color": "#dcfce7"},
-                    ],
-                    "threshold": {
-                        "line": {"color": "black", "width": 4},
-                        "thickness": 0.8,
-                        "value": pred_value,
+        if pred_value is not None:
+            gauge_fig = go.Figure(
+                go.Indicator(
+                    mode="gauge+number",
+                    value=pred_value,
+                    domain={"x": [0, 1], "y": [0, 1]},
+                    title={"text": f"{token} 7-Day Performance Index", "font": {"size": 15}},
+                    gauge={
+                        "axis": {"range": [0, 100], "tickwidth": 1, "tickcolor": "darkblue"},
+                        "bar": {"color": color_hex},
+                        "bgcolor": "white",
+                        "borderwidth": 2,
+                        "bordercolor": "gray",
+                        "steps": [
+                            {"range": [0, 45], "color": "#fee2e2"},
+                            {"range": [45, 65], "color": "#fef3c7"},
+                            {"range": [65, 100], "color": "#dcfce7"},
+                        ],
+                        "threshold": {
+                            "line": {"color": "black", "width": 4},
+                            "thickness": 0.8,
+                            "value": pred_value,
+                        },
                     },
-                },
+                )
             )
-        )
-        gauge_fig.update_layout(height=290, margin=dict(l=20, r=20, t=30, b=20))
-        st.plotly_chart(gauge_fig, use_container_width=True)
+            gauge_fig.update_layout(height=290, margin=dict(l=20, r=20, t=30, b=20))
+            st.plotly_chart(gauge_fig, use_container_width=True)
+        else:
+            st.info("ℹ️ Performance gauge unavailable while service is waking up.")
 
     with viz_col2:
         st.subheader("📊 Cross-Asset 7-Day Performance Ranking")
         comparison_tokens = ("BTC", "ETH", "SOL", "XRP", "DOGE")
-        preds_dict = fetch_multi_asset_predictions(API_URL, comparison_tokens)
+        if is_live:
+            preds_dict = fetch_multi_asset_predictions(API_URL, comparison_tokens)
+        else:
+            preds_dict = {}
 
-        comp_df = pd.DataFrame(list(preds_dict.items()), columns=["Asset", "Predicted_API"]).sort_values("Predicted_API", ascending=False)
-        colors = ["#10b981" if v >= 65 else "#f59e0b" if v >= 50 else "#ef4444" for v in comp_df["Predicted_API"]]
 
-        fig_comp = go.Figure(
-            go.Bar(
-                x=comp_df["Asset"],
-                y=comp_df["Predicted_API"],
-                marker_color=colors,
-                text=[f"{v:.1f}" for v in comp_df["Predicted_API"]],
-                textposition="auto",
+        if preds_dict:
+            comp_df = pd.DataFrame(list(preds_dict.items()), columns=["Asset", "Predicted_API"]).sort_values("Predicted_API", ascending=False)
+            colors = ["#10b981" if v >= 65 else "#f59e0b" if v >= 50 else "#ef4444" for v in comp_df["Predicted_API"]]
+
+            fig_comp = go.Figure(
+                go.Bar(
+                    x=comp_df["Asset"],
+                    y=comp_df["Predicted_API"],
+                    marker_color=colors,
+                    text=[f"{v:.1f}" for v in comp_df["Predicted_API"]],
+                    textposition="auto",
+                )
             )
-        )
-        fig_comp.add_hline(y=70, line_dash="dash", line_color="#10b981", annotation_text="Outperformance (70)")
-        fig_comp.add_hline(y=50, line_dash="dash", line_color="#ef4444", annotation_text="Baseline (50)")
-        fig_comp.update_layout(
-            title="7-Day Forward Forecast API Across Major Crypto Assets",
-            yaxis_title="Asset Performance Index (0-100)",
-            yaxis_range=[0, 100],
-            height=290,
-            margin=dict(l=20, r=20, t=35, b=20),
-        )
-        st.plotly_chart(fig_comp, use_container_width=True)
+            fig_comp.add_hline(y=70, line_dash="dash", line_color="#10b981", annotation_text="Outperformance (70)")
+            fig_comp.add_hline(y=50, line_dash="dash", line_color="#ef4444", annotation_text="Baseline (50)")
+            fig_comp.update_layout(
+                title="7-Day Forward Forecast API Across Major Crypto Assets",
+                yaxis_title="Asset Performance Index (0-100)",
+                yaxis_range=[0, 100],
+                height=290,
+                margin=dict(l=20, r=20, t=35, b=20),
+            )
+            st.plotly_chart(fig_comp, use_container_width=True)
+        else:
+            st.info("ℹ️ Peer comparative forecasts currently unavailable.")
 
     st.markdown("---")
 
@@ -301,58 +327,54 @@ def render_student_a_page(token: str, *args, **kwargs):
     elif "df_market" in st.session_state and not st.session_state["df_market"].empty:
         df_hist = st.session_state["df_market"].copy()
     else:
-        dates = pd.date_range(end=pd.Timestamp.now(), periods=180, freq="D")
-        np.random.seed(42)
-        base_p = 60000.0 if token == "BTC" else (3000.0 if token == "ETH" else 150.0)
-        rets = np.random.normal(0.001, 0.03, len(dates))
-        df_hist = pd.DataFrame({
-            "date": dates,
-            "close": base_p * np.cumprod(1 + rets),
-            "volume": np.random.uniform(1e8, 5e8, len(dates)),
-        })
+        df_hist = None
 
-    df_enhanced = compute_historical_api_series(df_hist)
-    recent_df = df_enhanced.tail(120).copy()
+    if df_hist is not None and not df_hist.empty and "close" in df_hist.columns and "volume" in df_hist.columns:
+        df_enhanced = compute_historical_api_series(df_hist)
+        recent_df = df_enhanced.tail(120).copy()
 
-    # Dual-axis Plotly Chart
-    fig_dual = make_subplots(specs=[[{"secondary_y": True}]])
+        # Dual-axis Plotly Chart
+        fig_dual = make_subplots(specs=[[{"secondary_y": True}]])
 
-    # Trace 1: Close Price Candlestick / Line
-    fig_dual.add_trace(
-        go.Scatter(
-            x=recent_df["date"],
-            y=recent_df["close"],
-            name=f"{token} Close Price ($)",
-            line=dict(color="#2563eb", width=2),
-        ),
-        secondary_y=False,
-    )
+        # Trace 1: Close Price Candlestick / Line
+        fig_dual.add_trace(
+            go.Scatter(
+                x=recent_df["date"],
+                y=recent_df["close"],
+                name=f"{token} Close Price ($)",
+                line=dict(color="#2563eb", width=2),
+            ),
+            secondary_y=False,
+        )
 
-    # Trace 2: Historical Asset Performance Index
-    fig_dual.add_trace(
-        go.Scatter(
-            x=recent_df["date"],
-            y=recent_df["Historical_API"],
-            name="Asset Performance Index (Historical)",
-            line=dict(color="#10b981", width=2.2, dash="solid"),
-        ),
-        secondary_y=True,
-    )
+        # Trace 2: Historical Asset Performance Index
+        fig_dual.add_trace(
+            go.Scatter(
+                x=recent_df["date"],
+                y=recent_df["Historical_API"],
+                name="Asset Performance Index (Historical)",
+                line=dict(color="#10b981", width=2.2, dash="solid"),
+            ),
+            secondary_y=True,
+        )
 
-    # Reference Thresholds
-    fig_dual.add_hline(y=70, line_dash="dot", line_color="#10b981", secondary_y=True)
-    fig_dual.add_hline(y=50, line_dash="dot", line_color="#f59e0b", secondary_y=True)
+        # Reference Thresholds
+        fig_dual.add_hline(y=70, line_dash="dot", line_color="#10b981", secondary_y=True)
+        fig_dual.add_hline(y=50, line_dash="dot", line_color="#f59e0b", secondary_y=True)
 
-    fig_dual.update_layout(
-        title=f"Price Trajectory vs. Contemporaneous Asset Performance Index (Last 120 Days)",
-        height=380,
-        margin=dict(l=20, r=20, t=40, b=20),
-        hovermode="x unified",
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
-    )
-    fig_dual.update_yaxes(title_text=f"{token} Price (USD)", secondary_y=False)
-    fig_dual.update_yaxes(title_text="Asset Performance Index (0-100)", secondary_y=True, range=[0, 100])
-    st.plotly_chart(fig_dual, use_container_width=True)
+        fig_dual.update_layout(
+            title=f"Price Trajectory vs. Contemporaneous Asset Performance Index (Last 120 Days)",
+            height=380,
+            margin=dict(l=20, r=20, t=40, b=20),
+            hovermode="x unified",
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+        )
+        fig_dual.update_yaxes(title_text=f"{token} Price (USD)", secondary_y=False)
+        fig_dual.update_yaxes(title_text="Asset Performance Index (0-100)", secondary_y=True, range=[0, 100])
+        st.plotly_chart(fig_dual, use_container_width=True)
+    else:
+        recent_df = None
+        st.info(f"ℹ️ Historical price dynamics and contemporaneous performance series currently unavailable for {token}.")
 
     st.markdown("---")
 
@@ -437,14 +459,15 @@ def render_student_a_page(token: str, *args, **kwargs):
         with m3:
             render_metric_card("Test R² Score", f"{eval_metrics.get('test_r2', 0.3837):.4f}", "+33.5% Relative Gain", "#10b981")
 
-    # ROW 5: Interactive What-If Sensitivity Simulator
+    # ROW 5: Interactive What-If Sensitivity Simulator (Formula Calculation)
     st.markdown("---")
-    st.subheader("🧪 Interactive What-If Scenario Simulator")
+    st.subheader("🧪 Interactive What-If Scenario Simulator (Formula Target Calculation)")
     st.markdown(
-        "Evaluate model sensitivity and assess how shifting market regimes influence the forecasted **Asset Performance Index (API)**."
+        "Evaluate component contribution and sensitivity of the mathematical **Asset Performance Index (API) target formula** "
+        "across simulated market regimes (deterministic formula calculation, no live model inference called)."
     )
 
-    st.caption("Select a predefined crypto macro scenario or test custom cross-student feature parameters:")
+    st.caption("ℹ️ Note: This simulator calculates the target formula directly to explore theoretical market states:")
 
     preset = st.selectbox(
         "Select Scenario Preset:",
@@ -498,28 +521,30 @@ def render_student_a_page(token: str, *args, **kwargs):
             rel_opts.sort()
         sim_relvol = st.selectbox("RelativeVolume (Student D)", options=rel_opts, index=rel_opts.index(def_rel), format_func=lambda x: f"{x:.1f}x", key="sel_sim_rel")
 
-    # Simulated API Score computation
+    # Simulated API Score computation (Formula target calculation)
     sim_rs = np.clip((sim_ret20 + 0.20) / 0.40, 0.0, 1.0)
     sim_ts = np.clip((sim_trend + 0.10) / 0.20, 0.0, 1.0)
     sim_rv = np.clip(sim_relvol, 0.0, 2.0) / 2.0
     sim_ps = 1.0 - sim_vol
     simulated_api = 100.0 * (0.40 * sim_rs + 0.30 * sim_ts + 0.20 * sim_rv + 0.10 * sim_ps)
-    delta_vs_pred = simulated_api - pred_value
+    delta_vs_pred = simulated_api - pred_value if pred_value is not None else 0.0
 
     res_col1, res_col2 = st.columns([1, 2])
     with res_col1:
         render_metric_card(
-            label="Simulated 7-Day API",
+            label="Simulated Target API (Formula)",
             value=f"{simulated_api:.1f} / 100",
-            delta=f"{delta_vs_pred:+.1f} vs Current Forecast",
-            delta_color="#10b981" if delta_vs_pred >= 0 else "#ef4444",
+            delta=f"{delta_vs_pred:+.1f} vs Current Forecast" if pred_value is not None else "Formula Calculation",
+            delta_color=("#10b981" if delta_vs_pred >= 0 else "#ef4444") if pred_value is not None else "#2563eb",
         )
     with res_col2:
         regime_note = "🟢 High bullish continuation regime." if simulated_api >= 65 else ("🟡 Neutral consolidation regime." if simulated_api >= 50 else "🔴 Defensive risk regime.")
         st.info(
-            f"**Simulation Analysis:** Under these simulated parameters ({sim_ret20:+.1%} momentum, "
-            f"{sim_trend:+.2f} trend strength, and {sim_relvol:.1f}x volume participation), the asset's projected "
-            f"performance shifts by **{delta_vs_pred:+.1f} points**. {regime_note}"
+            f"**Formula Target Calculation:** Under these simulated parameters ({sim_ret20:+.1%} momentum, "
+            f"{sim_trend:+.2f} trend strength, and {sim_relvol:.1f}x volume participation), the mathematical target "
+            f"formula evaluates to **{simulated_api:.1f} / 100**."
+            + (f" (A shift of **{delta_vs_pred:+.1f} points** vs the current forecast). " if pred_value is not None else " ")
+            + f"{regime_note}"
         )
 
     # ROW 6: Multi-Model Benchmark Comparison Table
@@ -559,11 +584,15 @@ def render_student_a_page(token: str, *args, **kwargs):
 
     # ROW 8: Export Research Dataset
     st.markdown("---")
-    csv_data = recent_df.to_csv(index=False).encode("utf-8")
-    st.download_button(
-        label=f"📥 Download {token} Historical & Computed API Dataset (CSV)",
-        data=csv_data,
-        file_name=f"{token}_asset_performance_data.csv",
-        mime="text/csv",
-        key=f"download_{token}_csv",
-    )
+    if recent_df is not None and not recent_df.empty:
+        csv_data = recent_df.to_csv(index=False).encode("utf-8")
+        st.download_button(
+            label=f"📥 Download {token} Historical & Computed API Dataset (CSV)",
+            data=csv_data,
+            file_name=f"{token}_asset_performance_data.csv",
+            mime="text/csv",
+            key=f"download_{token}_csv",
+        )
+    else:
+        st.caption(f"ℹ️ Historical dataset download unavailable for {token}.")
+
