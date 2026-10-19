@@ -357,38 +357,30 @@ div[data-testid="stRadio"] label[data-checked="true"] span {
 </style>
 """, unsafe_allow_html=True)
 
-# Modern segmented control navigation (renders active view on demand so sleeping services never block app opening)
-if hasattr(st, "segmented_control"):
-    active_view = st.segmented_control(
-        "Select Platform View:",
-        options=tab_titles,
-        selection_mode="single",
-        width="stretch",
-        label_visibility="collapsed",
-        key="active_view_selector",
-    )
-    if not active_view:
-        active_view = tab_titles[0]
-else:
-    active_view = st.radio(
-        "Select Platform View:",
-        options=tab_titles,
-        horizontal=True,
-        label_visibility="collapsed",
-        key="active_view_selector",
-    )
+# Modern horizontal navigation tabs (styled as large interactive button cards via CSS)
+active_view = st.radio(
+    "Select Platform View:",
+    options=tab_titles,
+    horizontal=True,
+    label_visibility="collapsed",
+    key="active_view_selector",
+)
 
 df_market = fetch_live_market_data(selected_token)
 st.session_state["df_market"] = df_market
 
-if active_view == tab_titles[0]:
-    render_homepage(selected_token, df_market)
-elif active_view == tab_titles[1]:
-    render_student_a_page(selected_token)
-elif len(tab_titles) > 2 and active_view == tab_titles[2]:
-    render_student_b_page(selected_token)
-elif len(tab_titles) > 3 and active_view == tab_titles[3]:
-    render_student_c_page(selected_token)
-elif len(tab_titles) > 4 and active_view == tab_titles[4]:
-    render_student_d_page(selected_token)
+# Safe named view dispatch for all allocated student modules
+view_dispatch = {
+    tab_titles[0]: lambda t: render_homepage(t, df_market),
+    tab_titles[1]: render_student_a_page,
+}
+if render_student_b_page:
+    view_dispatch["🔴 Market Risk Index (Student B)"] = render_student_b_page
+if render_student_c_page:
+    view_dispatch["🟣 Trend Category (Student C)"] = render_student_c_page
+if render_student_d_page:
+    view_dispatch["🟩 Trading Opportunity Rating (Student D)"] = render_student_d_page
+
+if active_view in view_dispatch:
+    view_dispatch[active_view](selected_token)
 

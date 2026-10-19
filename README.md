@@ -9,8 +9,8 @@
 - **Runtime Environment:** Python 3.12.13 (`streamlit==1.59.0`, `pandas==2.2.2`)
 - **Student A:** Aryan Goel (ID: `26040826`) – Asset Performance Analytics (Target: API)
 - **Student B:** Dhruv Sharma (ID: `25974991`) – Market Risk Analytics (Target: MRI)
-- **Student C:** Unallocated (2-Person Group Formation) – Trend Detection Analytics (Target: TC; Simulated Peer Service)
-- **Student D:** Unallocated (2-Person Group Formation) – Trading Opportunity Analytics (Target: TOR; Simulated Peer Service)
+- **Student C:** Unallocated – Trend Detection Analytics (Target: TC; Simulated Peer Service)
+- **Student D:** Kang Fu (ID: `24998534`) – Trading Opportunity Analytics (Target: TOR)
 
 
 ### 👤 Student A Overview & Contribution Profile
@@ -116,3 +116,12 @@ Run locally against a local API:
 pip install -r requirements.txt
 STUDENT_B_API_URL=http://localhost:8000 streamlit run app/main.py
 ```
+
+---
+
+## 🟩 Student D Integration (Kang Fu - 24998534)
+
+The **Trading Opportunity Rating (TOR)** tab connects directly to Student D's independent FastAPI microservice on Render (`https://three6120-26sp-at3-group06-studentd.onrender.com`).
+- The Streamlit frontend performs display-only consumption over HTTP without loading a local model or calculating TOR predictions.
+- Base URL configurable via `STUDENT_D_API_URL`.
+- If the service is offline or waking up, the page renders a descriptive volume participation chart (`SMA20(Volume)`, `RelativeVolume`) and clearly states that no forecast is available without inventing mock numbers.
