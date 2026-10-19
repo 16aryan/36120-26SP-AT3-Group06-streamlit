@@ -210,98 +210,160 @@ if render_student_d_page:
 
 # Prominent marker navigation header banner
 st.markdown("""
-<div style="background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 100%); padding: 12px 18px; border-radius: 10px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 4px rgba(30, 58, 138, 0.15);">
-    <div style="color: #ffffff; font-weight: 700; font-size: 1.05rem; letter-spacing: 0.01em;">
+<div style="background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 50%, #2563eb 100%); padding: 14px 22px; border-radius: 12px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 6px rgba(15, 23, 42, 0.15);">
+    <div style="color: #ffffff; font-weight: 800; font-size: 1.18rem; letter-spacing: 0.01em;">
         🧭 Assessment Platform Navigation &mdash; Select Student Module
     </div>
-    <div style="background: rgba(255,255,255,0.2); color: #ffffff; padding: 4px 12px; border-radius: 6px; font-size: 0.82rem; font-weight: 600;">
+    <div style="background: rgba(255,255,255,0.22); color: #ffffff; padding: 6px 14px; border-radius: 8px; font-size: 0.88rem; font-weight: 700; letter-spacing: 0.02em;">
         UTS 36120 AT3 Group 06
     </div>
 </div>
 <style>
-/* Make horizontal radio buttons into large prominent navigation pill buttons */
-div[data-testid="stRadio"] > div[role="radiogroup"] {
+/* 1. SEGMENTED CONTROL: Extra Large, Chunky Interactive Buttons */
+div[data-testid="stSegmentedControl"] {
+    width: 100% !important;
+    margin-bottom: 24px !important;
+}
+div[data-testid="stSegmentedControl"] > div {
+    display: flex !important;
+    width: 100% !important;
+    gap: 14px !important;
+    background: #f1f5f9 !important;
+    padding: 8px !important;
+    border-radius: 14px !important;
+    border: 2px solid #cbd5e1 !important;
+}
+div[data-testid="stSegmentedControl"] button {
+    flex: 1 1 0 !important;
+    min-height: 64px !important;
+    font-size: 1.25rem !important;
+    font-weight: 700 !important;
+    border-radius: 10px !important;
+    padding: 14px 24px !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 1.5px solid #cbd5e1 !important;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.06) !important;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+div[data-testid="stSegmentedControl"] button:hover {
+    background: #e2e8f0 !important;
+    border-color: #2563eb !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.15) !important;
+}
+div[data-testid="stSegmentedControl"] button[aria-selected="true"] {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%) !important;
+    color: #ffffff !important;
+    font-weight: 800 !important;
+    border-color: #1d4ed8 !important;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4) !important;
+    transform: translateY(-2px) !important;
+}
+div[data-testid="stSegmentedControl"] button[aria-selected="true"] * {
+    color: #ffffff !important;
+    font-weight: 800 !important;
+}
+
+/* 2. RADIO FALLBACK: Extra Large Card Buttons (Hides tiny radio dots completely) */
+div[data-testid="stRadio"] {
+    width: 100% !important;
+    margin-bottom: 24px !important;
+}
+div[data-testid="stRadio"] div[role="radiogroup"] {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: wrap !important;
-    gap: 12px !important;
-    background: #f8fafc !important;
-    padding: 10px !important;
+    gap: 14px !important;
+    width: 100% !important;
+    background: #f1f5f9 !important;
+    padding: 8px !important;
     border-radius: 14px !important;
-    border: 2px solid #e2e8f0 !important;
-    margin-bottom: 20px !important;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.03) !important;
+    border: 2px solid #cbd5e1 !important;
 }
-div[data-testid="stRadio"] > div[role="radiogroup"] > label {
+div[data-testid="stRadio"] label {
     flex: 1 1 240px !important;
-    min-height: 54px !important;
+    min-height: 64px !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
     background: #ffffff !important;
-    padding: 12px 20px !important;
+    padding: 14px 24px !important;
     border-radius: 10px !important;
     border: 1.5px solid #cbd5e1 !important;
     cursor: pointer !important;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.06) !important;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.06) !important;
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
     margin: 0 !important;
 }
-div[data-testid="stRadio"] > div[role="radiogroup"] > label:hover {
-    background: #f1f5f9 !important;
-    border-color: #3b82f6 !important;
+div[data-testid="stRadio"] label:hover {
+    background: #e2e8f0 !important;
+    border-color: #2563eb !important;
     transform: translateY(-2px) !important;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.08) !important;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.15) !important;
 }
-/* Hide circular radio dot */
-div[data-testid="stRadio"] > div[role="radiogroup"] > label > div:first-child {
+/* Completely remove the small radio circle across all Streamlit versions */
+div[data-testid="stRadio"] label > div:first-child:not(:only-child),
+div[data-testid="stRadio"] svg,
+div[data-testid="stRadio"] input[type="radio"] {
     display: none !important;
-}
-div[data-testid="stRadio"] > div[role="radiogroup"] > label input[type="radio"] {
-    position: absolute !important;
-    opacity: 0 !important;
     width: 0 !important;
     height: 0 !important;
+    opacity: 0 !important;
+    position: absolute !important;
     pointer-events: none !important;
 }
-/* Large, bold, centered text */
-div[data-testid="stRadio"] > div[role="radiogroup"] > label p,
-div[data-testid="stRadio"] > div[role="radiogroup"] > label span,
-div[data-testid="stRadio"] > div[role="radiogroup"] > label div:last-child {
-    font-size: 1.08rem !important;
+/* Large, bold, centered label text */
+div[data-testid="stRadio"] label p,
+div[data-testid="stRadio"] label span,
+div[data-testid="stRadio"] label div {
+    font-size: 1.25rem !important;
     font-weight: 700 !important;
-    color: #1e293b !important;
+    color: #0f172a !important;
     text-align: center !important;
     line-height: 1.3 !important;
     margin: 0 !important;
 }
-/* Active Selected Tab */
-div[data-testid="stRadio"] > div[role="radiogroup"] > label:has(input:checked),
-div[data-testid="stRadio"] > div[role="radiogroup"] > label[data-checked="true"] {
-    background: #1e40af !important;
+/* Active Selected Radio Tab */
+div[data-testid="stRadio"] label:has(input:checked),
+div[data-testid="stRadio"] label[aria-checked="true"],
+div[data-testid="stRadio"] label[data-checked="true"] {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%) !important;
     border-color: #1d4ed8 !important;
-    box-shadow: 0 4px 10px rgba(30, 64, 175, 0.35) !important;
-    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4) !important;
+    transform: translateY(-2px) !important;
 }
-div[data-testid="stRadio"] > div[role="radiogroup"] > label:has(input:checked) p,
-div[data-testid="stRadio"] > div[role="radiogroup"] > label:has(input:checked) span,
-div[data-testid="stRadio"] > div[role="radiogroup"] > label:has(input:checked) div:last-child,
-div[data-testid="stRadio"] > div[role="radiogroup"] > label[data-checked="true"] p,
-div[data-testid="stRadio"] > div[role="radiogroup"] > label[data-checked="true"] span {
+div[data-testid="stRadio"] label:has(input:checked) *,
+div[data-testid="stRadio"] label[aria-checked="true"] *,
+div[data-testid="stRadio"] label[data-checked="true"] * {
     color: #ffffff !important;
+    font-weight: 800 !important;
 }
 </style>
 """, unsafe_allow_html=True)
 
-# Modern horizontal navigation tabs (renders active view on demand so sleeping services never block app opening)
-active_view = st.radio(
-    "Select Platform View:",
-    options=tab_titles,
-    index=0,
-    horizontal=True,
-    label_visibility="collapsed",
-    key="active_view_selector",
-)
+# Modern segmented control navigation (renders active view on demand so sleeping services never block app opening)
+if hasattr(st, "segmented_control"):
+    active_view = st.segmented_control(
+        "Select Platform View:",
+        options=tab_titles,
+        default=tab_titles[0],
+        selection_mode="single",
+        width="stretch",
+        label_visibility="collapsed",
+        key="active_view_selector",
+    )
+    if not active_view:
+        active_view = tab_titles[0]
+else:
+    active_view = st.radio(
+        "Select Platform View:",
+        options=tab_titles,
+        index=0,
+        horizontal=True,
+        label_visibility="collapsed",
+        key="active_view_selector",
+    )
 
 df_market = fetch_live_market_data(selected_token)
 st.session_state["df_market"] = df_market
