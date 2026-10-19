@@ -269,134 +269,148 @@ def render_homepage(token: str, df: pd.DataFrame):
 
 # Prominent marker navigation header banner
 st.markdown("""
-<div style="background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 50%, #2563eb 100%); padding: 14px 22px; border-radius: 12px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 6px rgba(15, 23, 42, 0.15);">
-    <div style="color: #ffffff; font-weight: 800; font-size: 1.18rem; letter-spacing: 0.01em;">
+<div style="background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 50%, #2563eb 100%); padding: 10px 18px; border-radius: 10px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 3px 5px rgba(15, 23, 42, 0.12);">
+    <div style="color: #ffffff; font-weight: 700; font-size: 1.05rem; letter-spacing: 0.01em;">
         🧭 Assessment Platform Navigation &mdash; Select Student Module
     </div>
-    <div style="background: rgba(255,255,255,0.22); color: #ffffff; padding: 6px 14px; border-radius: 8px; font-size: 0.88rem; font-weight: 700; letter-spacing: 0.02em;">
+    <div style="background: rgba(255,255,255,0.22); color: #ffffff; padding: 4px 12px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.02em;">
         UTS 36120 AT3 Group 06
     </div>
 </div>
 <style>
 div[data-testid="stSegmentedControl"] {
     width: 100% !important;
-    margin-bottom: 24px !important;
+    margin-bottom: 16px !important;
 }
 div[data-testid="stSegmentedControl"] > div {
     display: flex !important;
     width: 100% !important;
-    gap: 14px !important;
-    background: #f1f5f9 !important;
-    padding: 8px !important;
-    border-radius: 14px !important;
-    border: 2px solid #cbd5e1 !important;
+    gap: 8px !important;
+    background: #f8fafc !important;
+    padding: 5px !important;
+    border-radius: 10px !important;
+    border: 1.5px solid #cbd5e1 !important;
 }
 div[data-testid="stSegmentedControl"] button {
     flex: 1 1 0 !important;
-    min-height: 64px !important;
-    font-size: 1.25rem !important;
-    font-weight: 700 !important;
-    border-radius: 10px !important;
-    padding: 14px 24px !important;
+    min-height: 40px !important;
+    font-size: 0.88rem !important;
+    font-weight: 600 !important;
+    border-radius: 7px !important;
+    padding: 6px 10px !important;
     background: #ffffff !important;
-    color: #0f172a !important;
-    border: 1.5px solid #cbd5e1 !important;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.06) !important;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    color: #1e293b !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05) !important;
+    transition: all 0.15s ease-in-out !important;
 }
 div[data-testid="stSegmentedControl"] button:hover {
-    background: #e2e8f0 !important;
+    background: #f1f5f9 !important;
     border-color: #2563eb !important;
-    transform: translateY(-2px) !important;
-    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.15) !important;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.08) !important;
 }
 div[data-testid="stSegmentedControl"] button[aria-selected="true"] {
     background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%) !important;
     color: #ffffff !important;
-    font-weight: 800 !important;
+    font-weight: 700 !important;
     border-color: #1d4ed8 !important;
-    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4) !important;
-    transform: translateY(-2px) !important;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35) !important;
 }
 div[data-testid="stSegmentedControl"] button[aria-selected="true"] p,
 div[data-testid="stSegmentedControl"] button[aria-selected="true"] span,
 div[data-testid="stSegmentedControl"] button[aria-selected="true"] div {
     color: #ffffff !important;
-    font-weight: 800 !important;
+    font-weight: 700 !important;
 }
 div[data-testid="stRadio"] {
     width: 100% !important;
-    margin-bottom: 24px !important;
+    margin-bottom: 16px !important;
+}
+div[data-testid="stRadio"] > label,
+div[data-testid="stRadio"] label[data-testid="stWidgetLabel"] {
+    display: none !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
 }
 div[data-testid="stRadio"] div[role="radiogroup"] {
     display: flex !important;
     flex-direction: row !important;
-    flex-wrap: wrap !important;
-    gap: 14px !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
     width: 100% !important;
-    background: #f1f5f9 !important;
-    padding: 8px !important;
-    border-radius: 14px !important;
-    border: 2px solid #cbd5e1 !important;
+    background: #f8fafc !important;
+    padding: 5px !important;
+    border-radius: 10px !important;
+    border: 1.5px solid #cbd5e1 !important;
+    overflow-x: auto !important;
 }
-div[data-testid="stRadio"] label {
-    flex: 1 1 240px !important;
-    min-height: 64px !important;
+div[data-testid="stRadio"] div[role="radiogroup"] label {
+    flex: 1 1 0px !important;
+    min-width: 0 !important;
+    min-height: 40px !important;
+    max-height: 44px !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
     background: #ffffff !important;
-    padding: 14px 24px !important;
-    border-radius: 10px !important;
+    padding: 6px 10px !important;
+    border-radius: 7px !important;
     border: 1.5px solid #cbd5e1 !important;
     cursor: pointer !important;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.06) !important;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05) !important;
+    transition: all 0.15s ease-in-out !important;
     margin: 0 !important;
 }
-div[data-testid="stRadio"] label:hover {
-    background: #e2e8f0 !important;
+div[data-testid="stRadio"] div[role="radiogroup"] label:hover {
+    background: #f1f5f9 !important;
     border-color: #2563eb !important;
-    transform: translateY(-2px) !important;
-    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.15) !important;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.08) !important;
 }
-div[data-testid="stRadio"] label > div:first-child:not(:only-child),
-div[data-testid="stRadio"] svg,
-div[data-testid="stRadio"] input[type="radio"] {
+div[data-testid="stRadio"] div[role="radiogroup"] label > div:first-child,
+div[data-testid="stRadio"] div[role="radiogroup"] label > div:not(:last-child),
+div[data-testid="stRadio"] div[role="radiogroup"] label input,
+div[data-testid="stRadio"] div[role="radiogroup"] label svg {
     display: none !important;
+    visibility: hidden !important;
     width: 0 !important;
     height: 0 !important;
+    min-width: 0 !important;
+    max-width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
     opacity: 0 !important;
     position: absolute !important;
     pointer-events: none !important;
 }
-div[data-testid="stRadio"] label p,
-div[data-testid="stRadio"] label span,
-div[data-testid="stRadio"] label div {
-    font-size: 1.25rem !important;
-    font-weight: 700 !important;
-    color: #0f172a !important;
+div[data-testid="stRadio"] div[role="radiogroup"] label p,
+div[data-testid="stRadio"] div[role="radiogroup"] label span {
+    font-size: 0.88rem !important;
+    font-weight: 600 !important;
+    color: #1e293b !important;
     text-align: center !important;
-    line-height: 1.3 !important;
+    line-height: 1.2 !important;
     margin: 0 !important;
+    white-space: nowrap !important;
 }
-div[data-testid="stRadio"] label:has(input:checked),
-div[data-testid="stRadio"] label[aria-checked="true"],
-div[data-testid="stRadio"] label[data-checked="true"] {
+div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked),
+div[data-testid="stRadio"] div[role="radiogroup"] label[aria-checked="true"],
+div[data-testid="stRadio"] div[role="radiogroup"] label[data-checked="true"] {
     background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%) !important;
     border-color: #1d4ed8 !important;
-    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4) !important;
-    transform: translateY(-2px) !important;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35) !important;
 }
-div[data-testid="stRadio"] label:has(input:checked) p,
-div[data-testid="stRadio"] label:has(input:checked) span,
-div[data-testid="stRadio"] label:has(input:checked) div,
-div[data-testid="stRadio"] label[aria-checked="true"] p,
-div[data-testid="stRadio"] label[aria-checked="true"] span,
-div[data-testid="stRadio"] label[data-checked="true"] p,
-div[data-testid="stRadio"] label[data-checked="true"] span {
+div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) p,
+div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) span,
+div[data-testid="stRadio"] div[role="radiogroup"] label[aria-checked="true"] p,
+div[data-testid="stRadio"] div[role="radiogroup"] label[aria-checked="true"] span,
+div[data-testid="stRadio"] div[role="radiogroup"] label[data-checked="true"] p,
+div[data-testid="stRadio"] div[role="radiogroup"] label[data-checked="true"] span {
     color: #ffffff !important;
-    font-weight: 800 !important;
+    font-weight: 700 !important;
 }
 div[data-testid="stSidebar"] div[data-testid="stSelectbox"] div[data-baseweb="select"] {
     font-size: 1.15rem !important;
