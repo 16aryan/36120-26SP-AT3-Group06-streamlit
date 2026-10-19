@@ -219,7 +219,6 @@ st.markdown("""
     </div>
 </div>
 <style>
-/* 1. SEGMENTED CONTROL: Extra Large, Chunky Interactive Buttons */
 div[data-testid="stSegmentedControl"] {
     width: 100% !important;
     margin-bottom: 24px !important;
@@ -260,12 +259,12 @@ div[data-testid="stSegmentedControl"] button[aria-selected="true"] {
     box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4) !important;
     transform: translateY(-2px) !important;
 }
-div[data-testid="stSegmentedControl"] button[aria-selected="true"] * {
+div[data-testid="stSegmentedControl"] button[aria-selected="true"] p,
+div[data-testid="stSegmentedControl"] button[aria-selected="true"] span,
+div[data-testid="stSegmentedControl"] button[aria-selected="true"] div {
     color: #ffffff !important;
     font-weight: 800 !important;
 }
-
-/* 2. RADIO FALLBACK: Extra Large Card Buttons (Hides tiny radio dots completely) */
 div[data-testid="stRadio"] {
     width: 100% !important;
     margin-bottom: 24px !important;
@@ -302,7 +301,6 @@ div[data-testid="stRadio"] label:hover {
     transform: translateY(-2px) !important;
     box-shadow: 0 4px 10px rgba(37, 99, 235, 0.15) !important;
 }
-/* Completely remove the small radio circle across all Streamlit versions */
 div[data-testid="stRadio"] label > div:first-child:not(:only-child),
 div[data-testid="stRadio"] svg,
 div[data-testid="stRadio"] input[type="radio"] {
@@ -313,7 +311,6 @@ div[data-testid="stRadio"] input[type="radio"] {
     position: absolute !important;
     pointer-events: none !important;
 }
-/* Large, bold, centered label text */
 div[data-testid="stRadio"] label p,
 div[data-testid="stRadio"] label span,
 div[data-testid="stRadio"] label div {
@@ -324,7 +321,6 @@ div[data-testid="stRadio"] label div {
     line-height: 1.3 !important;
     margin: 0 !important;
 }
-/* Active Selected Radio Tab */
 div[data-testid="stRadio"] label:has(input:checked),
 div[data-testid="stRadio"] label[aria-checked="true"],
 div[data-testid="stRadio"] label[data-checked="true"] {
@@ -333,9 +329,13 @@ div[data-testid="stRadio"] label[data-checked="true"] {
     box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4) !important;
     transform: translateY(-2px) !important;
 }
-div[data-testid="stRadio"] label:has(input:checked) *,
-div[data-testid="stRadio"] label[aria-checked="true"] *,
-div[data-testid="stRadio"] label[data-checked="true"] * {
+div[data-testid="stRadio"] label:has(input:checked) p,
+div[data-testid="stRadio"] label:has(input:checked) span,
+div[data-testid="stRadio"] label:has(input:checked) div,
+div[data-testid="stRadio"] label[aria-checked="true"] p,
+div[data-testid="stRadio"] label[aria-checked="true"] span,
+div[data-testid="stRadio"] label[data-checked="true"] p,
+div[data-testid="stRadio"] label[data-checked="true"] span {
     color: #ffffff !important;
     font-weight: 800 !important;
 }
