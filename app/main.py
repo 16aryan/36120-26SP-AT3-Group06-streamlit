@@ -105,30 +105,74 @@ def fetch_live_market_data(token: str) -> pd.DataFrame:
 
 
 
+def select_crypto_token(t: str):
+    st.session_state["main_crypto_token_selector"] = t
+
+def select_view_callback(v: str):
+    st.session_state["active_view_selector"] = v
+
+
 # --- SIDEBAR CONTROLS ---
 with st.sidebar:
     st.title("🪙 Group 06 Platform")
-    st.markdown("### Cryptocurrency Selection")
+
+    st.markdown("""
+    <div style="background: #f1f5f9; border: 2px solid #cbd5e1; border-radius: 12px; padding: 12px 14px; margin-top: 8px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+        <div style="font-size: 0.88rem; font-weight: 800; color: #1e3a8a; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px;">
+            🪙 Select Cryptocurrency
+        </div>
+        <div style="font-size: 0.78rem; color: #64748b;">
+            Choose asset to update live forecasts:
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
     selected_token = st.selectbox(
         "Select Cryptocurrency:",
         options=list(SUPPORTED_TOKENS.keys()),
-        format_func=lambda x: f"{x} - {SUPPORTED_TOKENS[x]['name']}",
+        format_func=lambda x: f"{x} — {SUPPORTED_TOKENS[x]['name']}",
         index=0,
+        label_visibility="collapsed",
         key="main_crypto_token_selector",
     )
+
+    # Quick Switch Pill Buttons
+    st.caption("Quick Switch Top Assets:")
+    q_col1, q_col2, q_col3, q_col4 = st.columns(4)
+    quick_tokens = ["BTC", "ETH", "SOL", "DOGE"]
+    for col, q_tok in zip([q_col1, q_col2, q_col3, q_col4], quick_tokens):
+        with col:
+            b_type = "primary" if selected_token == q_tok else "secondary"
+            st.button(
+                q_tok,
+                key=f"quick_tok_{q_tok}",
+                type=b_type,
+                use_container_width=True,
+                on_click=select_crypto_token,
+                args=(q_tok,),
+            )
 
     st.markdown("---")
     st.markdown("### 👤 Student A Information")
     st.caption("• **Student:** Aryan Goel\n• **ID:** 26040826\n• **Role:** Asset Performance Analytics\n• **Target:** Asset Performance Index (API)\n• **Model:** XGBoost Regressor (+7 Days)\n• **Backend:** Render FastAPI Microservice")
 
     # Direct button to jump to Student A's Asset Performance Index & Metrics
-    if st.button("📊 View Student A Metrics (API)", use_container_width=True, type="primary", key="sidebar_student_a_metrics_btn"):
-        st.session_state["active_view_selector"] = tab_titles[1]
-        st.rerun()
+    st.button(
+        "📊 View Student A Metrics (API)",
+        use_container_width=True,
+        type="primary",
+        key="sidebar_student_a_metrics_btn",
+        on_click=select_view_callback,
+        args=(tab_titles[1],),
+    )
 
-    if st.button("🏠 Return to Market Overview", use_container_width=True, key="sidebar_home_btn"):
-        st.session_state["active_view_selector"] = tab_titles[0]
-        st.rerun()
+    st.button(
+        "🏠 Return to Market Overview",
+        use_container_width=True,
+        key="sidebar_home_btn",
+        on_click=select_view_callback,
+        args=(tab_titles[0],),
+    )
 
     st.caption(f"Last updated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}")
 
@@ -353,6 +397,20 @@ div[data-testid="stRadio"] label[data-checked="true"] p,
 div[data-testid="stRadio"] label[data-checked="true"] span {
     color: #ffffff !important;
     font-weight: 800 !important;
+}
+div[data-testid="stSidebar"] div[data-testid="stSelectbox"] div[data-baseweb="select"] {
+    font-size: 1.15rem !important;
+    font-weight: 700 !important;
+    border: 2px solid #2563eb !important;
+    border-radius: 10px !important;
+    background-color: #ffffff !important;
+    min-height: 48px !important;
+}
+div[data-testid="stSidebar"] div[data-testid="stSelectbox"] div[data-baseweb="select"] span,
+div[data-testid="stSidebar"] div[data-testid="stSelectbox"] div[data-baseweb="select"] div {
+    font-size: 1.12rem !important;
+    font-weight: 700 !important;
+    color: #0f172a !important;
 }
 </style>
 """, unsafe_allow_html=True)

@@ -163,6 +163,37 @@ def render_student_a_page(token: str, *args, **kwargs):
         "**Target:** Asset Performance Index (API) | **Horizon:** +7 Days ($t+7$)"
     )
 
+    # In-Page Asset Switcher Bar for Student A
+    st.markdown("""
+    <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 10px 16px; margin-top: 10px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 2px rgba(0,0,0,0.04);">
+        <span style="font-size: 0.88rem; font-weight: 800; color: #1e3a8a; text-transform: uppercase; letter-spacing: 0.04em;">
+            🪙 Select Asset for Student A Analytics:
+        </span>
+        <span style="font-size: 0.84rem; font-weight: 700; color: #475569;">
+            Active Asset: <strong style="color: #2563eb; font-size: 0.95rem;">""" + token + """</strong>
+        </span>
+    </div>
+    """, unsafe_allow_html=True)
+
+    def _set_active_token(t: str):
+        st.session_state["main_crypto_token_selector"] = t
+
+    all_tokens = ["BTC", "ETH", "SOL", "XRP", "DOGE", "XMR", "XLM", "TRX"]
+    tok_cols = st.columns(len(all_tokens))
+    for i, t in enumerate(all_tokens):
+        with tok_cols[i]:
+            is_active = (t == token)
+            btn_label = f"🪙 {t}" if is_active else t
+            btn_type = "primary" if is_active else "secondary"
+            st.button(
+                btn_label,
+                key=f"student_a_token_btn_{t}",
+                type=btn_type,
+                use_container_width=True,
+                on_click=_set_active_token,
+                args=(t,),
+            )
+
     # Status Bar & Latency Check
     is_live, latency, health_info = check_api_health(API_URL)
     status_col1, status_col2 = st.columns([3, 1])
