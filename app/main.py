@@ -269,52 +269,56 @@ def render_homepage(token: str, df: pd.DataFrame):
 
 # Prominent marker navigation header banner
 st.markdown("""
-<div style="background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 50%, #2563eb 100%); padding: 10px 18px; border-radius: 10px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 3px 5px rgba(15, 23, 42, 0.12);">
-    <div style="color: #ffffff; font-weight: 700; font-size: 1.05rem; letter-spacing: 0.01em;">
+<div style="background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 50%, #2563eb 100%); padding: 12px 20px; border-radius: 12px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 6px rgba(15, 23, 42, 0.15);">
+    <div style="color: #ffffff; font-weight: 700; font-size: 1.12rem; letter-spacing: 0.01em;">
         🧭 Assessment Platform Navigation &mdash; Select Student Module
     </div>
-    <div style="background: rgba(255,255,255,0.22); color: #ffffff; padding: 4px 12px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.02em;">
+    <div style="background: rgba(255,255,255,0.22); color: #ffffff; padding: 5px 14px; border-radius: 7px; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.02em;">
         UTS 36120 AT3 Group 06
     </div>
 </div>
 <style>
 div[data-testid="stSegmentedControl"] {
     width: 100% !important;
-    margin-bottom: 16px !important;
+    margin-bottom: 20px !important;
 }
 div[data-testid="stSegmentedControl"] > div {
     display: flex !important;
     width: 100% !important;
-    gap: 8px !important;
+    gap: 10px !important;
     background: #f8fafc !important;
-    padding: 5px !important;
-    border-radius: 10px !important;
+    padding: 6px !important;
+    border-radius: 12px !important;
     border: 1.5px solid #cbd5e1 !important;
+    box-sizing: border-box !important;
 }
 div[data-testid="stSegmentedControl"] button {
     flex: 1 1 0 !important;
-    min-height: 40px !important;
-    font-size: 0.88rem !important;
-    font-weight: 600 !important;
-    border-radius: 7px !important;
-    padding: 6px 10px !important;
+    min-height: 52px !important;
+    font-size: 1.05rem !important;
+    font-weight: 700 !important;
+    border-radius: 9px !important;
+    padding: 10px 16px !important;
     background: #ffffff !important;
     color: #1e293b !important;
-    border: 1px solid #cbd5e1 !important;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.05) !important;
-    transition: all 0.15s ease-in-out !important;
+    border: 1.5px solid #cbd5e1 !important;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06) !important;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    box-sizing: border-box !important;
 }
 div[data-testid="stSegmentedControl"] button:hover {
     background: #f1f5f9 !important;
     border-color: #2563eb !important;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.08) !important;
+    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.15) !important;
+    transform: translateY(-1px) !important;
 }
 div[data-testid="stSegmentedControl"] button[aria-selected="true"] {
     background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%) !important;
     color: #ffffff !important;
     font-weight: 700 !important;
     border-color: #1d4ed8 !important;
-    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35) !important;
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.35) !important;
+    transform: translateY(-1px) !important;
 }
 div[data-testid="stSegmentedControl"] button[aria-selected="true"] p,
 div[data-testid="stSegmentedControl"] button[aria-selected="true"] span,
@@ -324,7 +328,7 @@ div[data-testid="stSegmentedControl"] button[aria-selected="true"] div {
 }
 div[data-testid="stRadio"] {
     width: 100% !important;
-    margin-bottom: 16px !important;
+    margin-bottom: 20px !important;
 }
 div[data-testid="stRadio"] > label,
 div[data-testid="stRadio"] label[data-testid="stWidgetLabel"] {
@@ -336,44 +340,60 @@ div[data-testid="stRadio"] label[data-testid="stWidgetLabel"] {
     border: none !important;
     box-shadow: none !important;
 }
+div[data-testid="stRadio"] > div,
+div[data-testid="stRadio"] div[data-testid="stRadioGroup"],
 div[data-testid="stRadio"] div[role="radiogroup"] {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
-    gap: 8px !important;
+    gap: 10px !important;
     width: 100% !important;
+    max-width: 100% !important;
     background: #f8fafc !important;
-    padding: 5px !important;
-    border-radius: 10px !important;
+    padding: 6px !important;
+    border-radius: 12px !important;
     border: 1.5px solid #cbd5e1 !important;
+    box-sizing: border-box !important;
     overflow-x: auto !important;
 }
-div[data-testid="stRadio"] div[role="radiogroup"] label {
+div[data-testid="stRadio"] label,
+div[data-testid="stRadio"] [data-baseweb="radio"] {
     flex: 1 1 0px !important;
     min-width: 0 !important;
-    min-height: 40px !important;
-    max-height: 44px !important;
+    min-height: 52px !important;
+    max-height: 58px !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
     background: #ffffff !important;
-    padding: 6px 10px !important;
-    border-radius: 7px !important;
+    padding: 10px 16px !important;
+    border-radius: 9px !important;
     border: 1.5px solid #cbd5e1 !important;
     cursor: pointer !important;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.05) !important;
-    transition: all 0.15s ease-in-out !important;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06) !important;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
     margin: 0 !important;
+    box-sizing: border-box !important;
 }
-div[data-testid="stRadio"] div[role="radiogroup"] label:hover {
+div[data-testid="stRadio"] label:hover,
+div[data-testid="stRadio"] [data-baseweb="radio"]:hover {
     background: #f1f5f9 !important;
     border-color: #2563eb !important;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.08) !important;
+    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.15) !important;
+    transform: translateY(-1px) !important;
 }
-div[data-testid="stRadio"] div[role="radiogroup"] label > div:first-child,
-div[data-testid="stRadio"] div[role="radiogroup"] label > div:not(:last-child),
-div[data-testid="stRadio"] div[role="radiogroup"] label input,
-div[data-testid="stRadio"] div[role="radiogroup"] label svg {
+div[data-testid="stRadio"] label div:empty,
+div[data-testid="stRadio"] label span:empty,
+div[data-testid="stRadio"] label > div:first-child,
+div[data-testid="stRadio"] label > span:first-child,
+div[data-testid="stRadio"] label > div:not(:has([data-testid="stMarkdownContainer"])),
+div[data-testid="stRadio"] [data-baseweb="radio"] div:empty,
+div[data-testid="stRadio"] [data-baseweb="radio"] span:empty,
+div[data-testid="stRadio"] [data-baseweb="radio"] > div:first-child,
+div[data-testid="stRadio"] [data-baseweb="radio"] > span:first-child,
+div[data-testid="stRadio"] [data-baseweb="radio"] > div:not(:has([data-testid="stMarkdownContainer"])),
+div[data-testid="stRadio"] input,
+div[data-testid="stRadio"] svg {
     display: none !important;
     visibility: hidden !important;
     width: 0 !important;
@@ -386,29 +406,43 @@ div[data-testid="stRadio"] div[role="radiogroup"] label svg {
     position: absolute !important;
     pointer-events: none !important;
 }
-div[data-testid="stRadio"] div[role="radiogroup"] label p,
-div[data-testid="stRadio"] div[role="radiogroup"] label span {
-    font-size: 0.88rem !important;
-    font-weight: 600 !important;
+div[data-testid="stRadio"] [data-testid="stMarkdownContainer"] {
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+}
+div[data-testid="stRadio"] label p,
+div[data-testid="stRadio"] label span,
+div[data-testid="stRadio"] [data-baseweb="radio"] p,
+div[data-testid="stRadio"] [data-baseweb="radio"] span {
+    font-size: 1.05rem !important;
+    font-weight: 700 !important;
     color: #1e293b !important;
     text-align: center !important;
-    line-height: 1.2 !important;
+    line-height: 1.25 !important;
     margin: 0 !important;
     white-space: nowrap !important;
 }
-div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked),
-div[data-testid="stRadio"] div[role="radiogroup"] label[aria-checked="true"],
-div[data-testid="stRadio"] div[role="radiogroup"] label[data-checked="true"] {
+div[data-testid="stRadio"] label:has(input:checked),
+div[data-testid="stRadio"] label[aria-checked="true"],
+div[data-testid="stRadio"] label[data-checked="true"],
+div[data-testid="stRadio"] [data-baseweb="radio"]:has(input:checked),
+div[data-testid="stRadio"] [data-baseweb="radio"][aria-checked="true"] {
     background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%) !important;
     border-color: #1d4ed8 !important;
-    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35) !important;
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.35) !important;
+    transform: translateY(-1px) !important;
 }
-div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) p,
-div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) span,
-div[data-testid="stRadio"] div[role="radiogroup"] label[aria-checked="true"] p,
-div[data-testid="stRadio"] div[role="radiogroup"] label[aria-checked="true"] span,
-div[data-testid="stRadio"] div[role="radiogroup"] label[data-checked="true"] p,
-div[data-testid="stRadio"] div[role="radiogroup"] label[data-checked="true"] span {
+div[data-testid="stRadio"] label:has(input:checked) p,
+div[data-testid="stRadio"] label:has(input:checked) span,
+div[data-testid="stRadio"] label[aria-checked="true"] p,
+div[data-testid="stRadio"] label[aria-checked="true"] span,
+div[data-testid="stRadio"] label[data-checked="true"] p,
+div[data-testid="stRadio"] label[data-checked="true"] span,
+div[data-testid="stRadio"] [data-baseweb="radio"]:has(input:checked) p,
+div[data-testid="stRadio"] [data-baseweb="radio"]:has(input:checked) span {
     color: #ffffff !important;
     font-weight: 700 !important;
 }
