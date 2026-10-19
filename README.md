@@ -4,6 +4,8 @@
 
 ---
 
+> 📄 **Comprehensive Contribution Log & Verification Matrix:** See [CONTRIBUTIONS.md](CONTRIBUTIONS.md) for Student A's full platform architecture breakdown, user experience design, and the complete integration checklist across Students A, B, C, and D.
+
 ## 👥 Group 06 Team Profile & Task Allocation
 - **Group:** Group 06 (UTS 36120 Spring 2026)
 - **Runtime Environment:** Python 3.12.13 (`streamlit==1.59.0`, `pandas==2.2.2`)
