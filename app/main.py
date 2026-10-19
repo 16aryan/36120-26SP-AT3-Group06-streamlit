@@ -208,6 +208,91 @@ if render_student_c_page:
 if render_student_d_page:
     tab_titles.append("🟩 Trading Opportunity Rating (Student D)")
 
+# Prominent marker navigation header banner
+st.markdown("""
+<div style="background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 100%); padding: 12px 18px; border-radius: 10px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 4px rgba(30, 58, 138, 0.15);">
+    <div style="color: #ffffff; font-weight: 700; font-size: 1.05rem; letter-spacing: 0.01em;">
+        🧭 Assessment Platform Navigation &mdash; Select Student Module
+    </div>
+    <div style="background: rgba(255,255,255,0.2); color: #ffffff; padding: 4px 12px; border-radius: 6px; font-size: 0.82rem; font-weight: 600;">
+        UTS 36120 AT3 Group 06
+    </div>
+</div>
+<style>
+/* Make horizontal radio buttons into large prominent navigation pill buttons */
+div[data-testid="stRadio"] > div[role="radiogroup"] {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    gap: 12px !important;
+    background: #f8fafc !important;
+    padding: 10px !important;
+    border-radius: 14px !important;
+    border: 2px solid #e2e8f0 !important;
+    margin-bottom: 20px !important;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.03) !important;
+}
+div[data-testid="stRadio"] > div[role="radiogroup"] > label {
+    flex: 1 1 240px !important;
+    min-height: 54px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: #ffffff !important;
+    padding: 12px 20px !important;
+    border-radius: 10px !important;
+    border: 1.5px solid #cbd5e1 !important;
+    cursor: pointer !important;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06) !important;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    margin: 0 !important;
+}
+div[data-testid="stRadio"] > div[role="radiogroup"] > label:hover {
+    background: #f1f5f9 !important;
+    border-color: #3b82f6 !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.08) !important;
+}
+/* Hide circular radio dot */
+div[data-testid="stRadio"] > div[role="radiogroup"] > label > div:first-child {
+    display: none !important;
+}
+div[data-testid="stRadio"] > div[role="radiogroup"] > label input[type="radio"] {
+    position: absolute !important;
+    opacity: 0 !important;
+    width: 0 !important;
+    height: 0 !important;
+    pointer-events: none !important;
+}
+/* Large, bold, centered text */
+div[data-testid="stRadio"] > div[role="radiogroup"] > label p,
+div[data-testid="stRadio"] > div[role="radiogroup"] > label span,
+div[data-testid="stRadio"] > div[role="radiogroup"] > label div:last-child {
+    font-size: 1.08rem !important;
+    font-weight: 700 !important;
+    color: #1e293b !important;
+    text-align: center !important;
+    line-height: 1.3 !important;
+    margin: 0 !important;
+}
+/* Active Selected Tab */
+div[data-testid="stRadio"] > div[role="radiogroup"] > label:has(input:checked),
+div[data-testid="stRadio"] > div[role="radiogroup"] > label[data-checked="true"] {
+    background: #1e40af !important;
+    border-color: #1d4ed8 !important;
+    box-shadow: 0 4px 10px rgba(30, 64, 175, 0.35) !important;
+    transform: translateY(-1px) !important;
+}
+div[data-testid="stRadio"] > div[role="radiogroup"] > label:has(input:checked) p,
+div[data-testid="stRadio"] > div[role="radiogroup"] > label:has(input:checked) span,
+div[data-testid="stRadio"] > div[role="radiogroup"] > label:has(input:checked) div:last-child,
+div[data-testid="stRadio"] > div[role="radiogroup"] > label[data-checked="true"] p,
+div[data-testid="stRadio"] > div[role="radiogroup"] > label[data-checked="true"] span {
+    color: #ffffff !important;
+}
+</style>
+""", unsafe_allow_html=True)
+
 # Modern horizontal navigation tabs (renders active view on demand so sleeping services never block app opening)
 active_view = st.radio(
     "Select Platform View:",
@@ -217,8 +302,6 @@ active_view = st.radio(
     label_visibility="collapsed",
     key="active_view_selector",
 )
-
-st.markdown("<div style='margin-bottom: 12px;'></div>", unsafe_allow_html=True)
 
 df_market = fetch_live_market_data(selected_token)
 st.session_state["df_market"] = df_market
