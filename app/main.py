@@ -39,6 +39,18 @@ try:
 except ImportError:
     render_student_d_page = None
 
+# Platform View Navigation Titles
+tab_titles = ["🏠 Market Overview", "🟢 Asset Performance Index (Student A)"]
+if render_student_b_page:
+    tab_titles.append("🔴 Market Risk Index (Student B)")
+if render_student_c_page:
+    tab_titles.append("🟣 Trend Category (Student C)")
+if render_student_d_page:
+    tab_titles.append("🟩 Trading Opportunity Rating (Student D)")
+
+if "active_view_selector" not in st.session_state:
+    st.session_state["active_view_selector"] = tab_titles[0]
+
 # Page Configuration
 st.set_page_config(
     page_title="Asset Performance Analytics | Student A (26040826)",
@@ -106,8 +118,18 @@ with st.sidebar:
     )
 
     st.markdown("---")
-    st.markdown("### Student A Information")
-    st.caption("• **Student:** Aryan Goel\n• **ID:** 26040826\n• **Role:** Asset Performance Analytics\n• **Model:** XGBoost Regressor (+7 Days)\n• **Backend:** Render FastAPI Microservice")
+    st.markdown("### 👤 Student A Information")
+    st.caption("• **Student:** Aryan Goel\n• **ID:** 26040826\n• **Role:** Asset Performance Analytics\n• **Target:** Asset Performance Index (API)\n• **Model:** XGBoost Regressor (+7 Days)\n• **Backend:** Render FastAPI Microservice")
+
+    # Direct button to jump to Student A's Asset Performance Index & Metrics
+    if st.button("📊 View Student A Metrics (API)", use_container_width=True, type="primary", key="sidebar_student_a_metrics_btn"):
+        st.session_state["active_view_selector"] = tab_titles[1]
+        st.rerun()
+
+    if st.button("🏠 Return to Market Overview", use_container_width=True, key="sidebar_home_btn"):
+        st.session_state["active_view_selector"] = tab_titles[0]
+        st.rerun()
+
     st.caption(f"Last updated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}")
 
 
@@ -200,13 +222,6 @@ def render_homepage(token: str, df: pd.DataFrame):
 
 
 # --- DYNAMIC NAVIGATION (LAZY-LOADED FOR INSTANT APP STARTUP) ---
-tab_titles = ["🏠 Market Overview", "🟢 Asset Performance Index (Student A)"]
-if render_student_b_page:
-    tab_titles.append("🔴 Market Risk Index (Student B)")
-if render_student_c_page:
-    tab_titles.append("🟣 Trend Category (Student C)")
-if render_student_d_page:
-    tab_titles.append("🟩 Trading Opportunity Rating (Student D)")
 
 # Prominent marker navigation header banner
 st.markdown("""
@@ -347,7 +362,6 @@ if hasattr(st, "segmented_control"):
     active_view = st.segmented_control(
         "Select Platform View:",
         options=tab_titles,
-        default=tab_titles[0],
         selection_mode="single",
         width="stretch",
         label_visibility="collapsed",
@@ -359,7 +373,6 @@ else:
     active_view = st.radio(
         "Select Platform View:",
         options=tab_titles,
-        index=0,
         horizontal=True,
         label_visibility="collapsed",
         key="active_view_selector",
