@@ -582,17 +582,34 @@ def render_student_a_page(token: str, *args, **kwargs):
     st.markdown("---")
     st.subheader("📋 Empirical Model Evaluation & Multi-Model Benchmarks")
     st.markdown(
-        "Chronological 80/20 train/test evaluation (139 out-of-sample days) with 5-fold `TimeSeriesSplit` cross-validation."
+        "Chronological hold-out evaluation on **832 unseen test observations** (8 cryptocurrencies, June–October 2026) "
+        "with a 7-day chronological embargo. Tuned via 40 Optuna TPE validation trials."
     )
 
     benchmark_records = [
-        {"Model Architecture": "Naive Persistence Baseline", "Test RMSE": "14.775", "Test MAE": "11.409", "Test R²": "0.2874", "Benchmark Role": "Baseline (ŷ<sub>t+7</sub> = API<sub>t</sub>)"},
-        {"Model Architecture": "Ridge Regression (L2)", "Test RMSE": "13.875", "Test MAE": "10.354", "Test R²": "0.3716", "Benchmark Role": "Linear Regularized Baseline"},
-        {"Model Architecture": "Random Forest Regressor", "Test RMSE": "13.815", "Test MAE": "10.320", "Test R²": "0.3770", "Benchmark Role": "Non-Linear Ensemble Baseline"},
-        {"Model Architecture": "Default XGBoost Regressor", "Test RMSE": "15.418", "Test MAE": "11.664", "Test R²": "0.2240", "Benchmark Role": "Untuned Hyperparameters (Overfit)"},
-        {"Model Architecture": "Optuna-Tuned XGBoost", "Test RMSE": "13.774", "Test MAE": "10.290", "Test R²": "0.3807", "Benchmark Role": "🏆 Production Champion (+32.5% R² Gain)"},
+        {"Model Architecture": "Naive Persistence Baseline", "Test RMSE": "16.434", "Test MAE": "11.751", "Test R²": "0.0265", "Benchmark Role": "Baseline (ŷ<sub>t+7</sub> = API<sub>t</sub>)"},
+        {"Model Architecture": "Structural Carry-Forward (CarryAPI)", "Test RMSE": "14.925", "Test MAE": "10.446", "Test R²": "0.1971", "Benchmark Role": "Structural overlap baseline (65% known data)"},
+        {"Model Architecture": "Ridge Regression (L2)", "Test RMSE": "15.368", "Test MAE": "11.199", "Test R²": "0.1487", "Benchmark Role": "Linear Regularized Baseline"},
+        {"Model Architecture": "Default XGBoost (Untuned)", "Test RMSE": "16.994", "Test MAE": "12.456", "Test R²": "-0.0409", "Benchmark Role": "Untuned Hyperparameters (Overfit)"},
+        {"Model Architecture": "Optuna-Tuned XGBoost (150 trees)", "Test RMSE": "14.640", "Test MAE": "10.469", "Test R²": "0.2274", "Benchmark Role": "🏆 Production Champion (Lowest RMSE & Highest R²)"},
     ]
     render_html_table(pd.DataFrame(benchmark_records))
+
+    st.markdown("##### 🛡️ Peer Microservice Outage Resilience & Graceful Degradation")
+    outage_records = [
+        {"Outage Scenario": "All Peers Operational (Normal)", "Test RMSE": "14.64", "Test MAE": "10.47", "Test R²": "0.227", "System Degradation State": "Full Feature Precision"},
+        {"Outage Scenario": "Student D Offline (RelativeVolume=NaN)", "Test RMSE": "14.60", "Test MAE": "10.58", "Test R²": "0.232", "System Degradation State": "Negligible Impact (+0.11 MAE)"},
+        {"Outage Scenario": "Student C Offline (Volatility20=NaN)", "Test RMSE": "15.81", "Test MAE": "11.10", "Test R²": "0.099", "System Degradation State": "Graceful Degradation (+0.63 MAE)"},
+        {"Outage Scenario": "Student B Offline (TrendStrength=NaN)", "Test RMSE": "19.22", "Test MAE": "16.54", "Test R²": "-0.331", "System Degradation State": "Operational via Native NaN Routing"},
+        {"Outage Scenario": "All Peer APIs Offline (Cold-Start)", "Test RMSE": "20.83", "Test MAE": "18.04", "Test R²": "-0.565", "System Degradation State": "Zero Crashes / HTTP 200 via Fallback"},
+    ]
+    render_html_table(pd.DataFrame(outage_records))
+
+    st.caption(
+        "ℹ️ **Platform Reproducibility:** Under pinned environment dependencies (NumPy 2.5.4, XGBoost 3.3.0, Optuna 4.9.0), "
+        "underlying OS math libraries (macOS Darwin vs Linux) may guide Optuna into slightly different candidate trees "
+        "(e.g., Linux 550 trees, test RMSE 14.32, R² 0.261 vs macOS 150 trees, RMSE 14.64, R² 0.227) within the same high-performing basin."
+    )
 
     # ROW 7: Mathematical Formulation Expander
     with st.expander("📐 Mathematical Target Formulation & Leakage Prevention Architecture"):

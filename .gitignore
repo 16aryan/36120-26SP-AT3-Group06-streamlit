@@ -13,3 +13,5 @@ Thumbs.db
 .streamlit/secrets.toml
 *.log
 *.zip
+*.docx
+.pytest_cache/
