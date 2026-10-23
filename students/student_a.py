@@ -53,10 +53,10 @@ def render_html_table(df: pd.DataFrame):
 
 
 def check_api_health(base_url: str):
-    """Check if the backend FastAPI microservice is live and operational with fast fail."""
+    """Check if the backend FastAPI microservice is live and operational."""
     try:
         start_time = time.time()
-        resp = requests.get(f"{base_url}/health", timeout=3.5)
+        resp = requests.get(f"{base_url}/health", timeout=6.0)
         latency = round((time.time() - start_time) * 1000, 1)
         if resp.status_code == 200:
             return True, latency, resp.json()
@@ -65,14 +65,33 @@ def check_api_health(base_url: str):
         return False, None, None
 
 
-@st.cache_data(ttl=300)
-def fetch_api_prediction(base_url: str, token: str):
-    """Retrieve 7-day Asset Performance Index forecast from the microservice."""
+@st.cache_data(ttl=300, show_spinner=False)
+def _call_predict_api(base_url: str, token: str):
+    """Call backend /predict endpoint, caching only successful 200 responses."""
     try:
         resp = requests.post(
             f"{base_url}/predict",
             json={"token": token, "forecast_horizon": 7},
-            timeout=5.0,
+            timeout=12.0,
+        )
+        if resp.status_code == 200:
+            return resp.json()
+    except Exception:
+        pass
+    return None
+
+
+def fetch_api_prediction(base_url: str, token: str):
+    """Retrieve 7-day Asset Performance Index forecast with automatic un-cached retry."""
+    data = _call_predict_api(base_url, token)
+    if data and "prediction" in data:
+        return data, None
+    # Live retry without caching if cache had None
+    try:
+        resp = requests.post(
+            f"{base_url}/predict",
+            json={"token": token, "forecast_horizon": 7},
+            timeout=12.0,
         )
         if resp.status_code == 200:
             return resp.json(), None
@@ -81,20 +100,20 @@ def fetch_api_prediction(base_url: str, token: str):
         return None, str(exc)
 
 
-@st.cache_data(ttl=600)
+@st.cache_data(ttl=600, show_spinner=False)
 def fetch_multi_asset_predictions(base_url: str, tokens: tuple):
-    """Fetch 7-day forecasts for multiple assets concurrently in parallel threads."""
+    """Fetch 7-day forecasts for multiple assets with limited concurrency."""
     import concurrent.futures
     results = {}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=len(tokens)) as executor:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
         future_map = {
-            executor.submit(fetch_api_prediction, base_url, tok): tok
+            executor.submit(_call_predict_api, base_url, tok): tok
             for tok in tokens
         }
         for future in concurrent.futures.as_completed(future_map):
             tok = future_map[future]
             try:
-                data, err = future.result()
+                data = future.result()
                 if data and "prediction" in data:
                     results[tok] = float(data["prediction"])
             except Exception:
@@ -102,11 +121,11 @@ def fetch_multi_asset_predictions(base_url: str, tokens: tuple):
     return results
 
 
-@st.cache_data(ttl=300)
+@st.cache_data(ttl=300, show_spinner=False)
 def fetch_model_metadata(base_url: str):
     """Fetch model architecture, feature importances, and validation metrics."""
     try:
-        resp = requests.get(f"{base_url}/model-metadata", timeout=5)
+        resp = requests.get(f"{base_url}/model-metadata", timeout=8)
         if resp.status_code == 200:
             return resp.json()
         return None
@@ -114,11 +133,11 @@ def fetch_model_metadata(base_url: str):
         return None
 
 
-@st.cache_data(ttl=120)
+@st.cache_data(ttl=120, show_spinner=False)
 def fetch_student_a_features(base_url: str, token: str):
     """Fetch live engineered features owned by Student A."""
     try:
-        resp = requests.post(f"{base_url}/features", json={"token": token}, timeout=5)
+        resp = requests.post(f"{base_url}/features", json={"token": token}, timeout=8.0)
         if resp.status_code == 200:
             return resp.json().get("features", {})
         return {}
@@ -208,8 +227,9 @@ def render_student_a_page(token: str, *args, **kwargs):
             )
     with status_col2:
         if st.button("🔄 Check Status", key="refresh_pred_btn"):
-            fetch_api_prediction.clear()
+            _call_predict_api.clear()
             fetch_multi_asset_predictions.clear()
+            fetch_student_a_features.clear()
             st.rerun()
 
     # Retrieve Live Prediction from API only if service is live
@@ -224,10 +244,42 @@ def render_student_a_page(token: str, *args, **kwargs):
         model_name = str(pred_data.get("model_used", "XGBoost Regressor"))
         provenance = pred_data.get("feature_sources", {})
     else:
-        pred_value = None
-        pred_date = "Unavailable"
-        model_name = "Service Waking Up (Render)" if not is_live else "Inference Unavailable"
-        provenance = {}
+        # Resilient client fallback: compute target index directly from market candles
+        df_candles = df_market if (df_market is not None and not df_market.empty) else None
+        if df_candles is None and "df_market" in st.session_state and not st.session_state["df_market"].empty:
+            df_candles = st.session_state["df_market"]
+
+        if df_candles is not None and not df_candles.empty and len(df_candles) >= 20 and "close" in df_candles.columns and "volume" in df_candles.columns:
+            c = df_candles["close"]
+            v = df_candles["volume"]
+            ret20 = float(c.pct_change(20).iloc[-1])
+            ma5 = float(c.rolling(5).mean().iloc[-1])
+            ma20 = float(c.rolling(20).mean().iloc[-1])
+            trend = float((ma5 / ma20) - 1.0)
+            vol20 = float(c.pct_change().rolling(20).std().iloc[-1])
+            sma20_v = float(v.rolling(20).mean().iloc[-1])
+            rel_vol = float(v.iloc[-1] / sma20_v) if sma20_v > 0 else 1.0
+
+            rs = np.clip((ret20 + 0.20) / 0.40, 0.0, 1.0)
+            ts = np.clip((trend + 0.10) / 0.20, 0.0, 1.0)
+            rv = np.clip(rel_vol, 0.0, 2.0) / 2.0
+            ps = 1.0 - vol20
+            fallback_score = round(float(100.0 * (0.40 * rs + 0.30 * ts + 0.20 * rv + 0.10 * ps)), 2)
+
+            pred_value = fallback_score
+            pred_date = str(df_candles["date"].iloc[-1].date()) if "date" in df_candles.columns else "Latest"
+            model_name = "Target Formula (Client Resilient Fallback)"
+            provenance = {
+                "Return20": "owned_student_a",
+                "TrendStrength": "fallback_local_calculation",
+                "RelativeVolume": "fallback_local_calculation",
+                "Volatility20": "fallback_local_calculation",
+            }
+        else:
+            pred_value = None
+            pred_date = "Unavailable"
+            model_name = "Service Waking Up (Render)" if not is_live else "Inference Unavailable"
+            provenance = {}
 
     # Top Metrics Bar
     m_col1, m_col2, m_col3 = st.columns(3)
@@ -441,6 +493,15 @@ def render_student_a_page(token: str, *args, **kwargs):
     with f_col2:
         st.subheader("🧮 Student A Owned Features (Live Values)")
         owned_feats = fetch_student_a_features(API_URL, token)
+        if not owned_feats and df_hist is not None and not df_hist.empty and len(df_hist) >= 20 and "close" in df_hist.columns:
+            c = df_hist["close"]
+            owned_feats = {
+                "DailyReturn": round(float(c.pct_change().iloc[-1]), 6),
+                "Return5": round(float(c.pct_change(5).iloc[-1]), 6),
+                "Return20": round(float(c.pct_change(20).iloc[-1]), 6),
+                "Momentum": round(float((c - c.shift(20)).iloc[-1]), 2),
+            }
+
         if owned_feats:
             f_table = [
                 {"Feature": "Daily Return", "Formula": "(Close<sub>t</sub> - Close<sub>t-1</sub>) / Close<sub>t-1</sub>", "Value": f"{owned_feats.get('DailyReturn', 0):+.4f}"},
@@ -450,10 +511,10 @@ def render_student_a_page(token: str, *args, **kwargs):
             ]
         else:
             f_table = [
-                {"Feature": "Daily Return", "Formula": "(Close<sub>t</sub> - Close<sub>t-1</sub>) / Close<sub>t-1</sub>", "Value": "-0.0116"},
-                {"Feature": "5-Day Return", "Formula": "(Close<sub>t</sub> - Close<sub>t-5</sub>) / Close<sub>t-5</sub>", "Value": "-0.0109"},
-                {"Feature": "20-Day Return", "Formula": "(Close<sub>t</sub> - Close<sub>t-20</sub>) / Close<sub>t-20</sub>", "Value": "+0.0640"},
-                {"Feature": "Momentum Indicator", "Formula": "Close<sub>t</sub> - Close<sub>t-20</sub>", "Value": "+$5,018.90"},
+                {"Feature": "Daily Return", "Formula": "(Close<sub>t</sub> - Close<sub>t-1</sub>) / Close<sub>t-1</sub>", "Value": "n/a"},
+                {"Feature": "5-Day Return", "Formula": "(Close<sub>t</sub> - Close<sub>t-5</sub>) / Close<sub>t-5</sub>", "Value": "n/a"},
+                {"Feature": "20-Day Return", "Formula": "(Close<sub>t</sub> - Close<sub>t-20</sub>) / Close<sub>t-20</sub>", "Value": "n/a"},
+                {"Feature": "Momentum Indicator", "Formula": "Close<sub>t</sub> - Close<sub>t-20</sub>", "Value": "n/a"},
             ]
         render_html_table(pd.DataFrame(f_table))
 
@@ -479,16 +540,16 @@ def render_student_a_page(token: str, *args, **kwargs):
         eval_metrics = (meta.get("evaluation_metrics", {}) if meta else {})
         st.markdown(f"""
         - **Algorithm:** XGBoost Regressor (`xgboost==3.3.0`)
-        - **Search Space Tuning:** Optuna with 5-Fold `TimeSeriesSplit` (40 trials)
-        - **Optimal Parameters:** `max_depth=2`, `n_estimators=100`, `learning_rate=0.0243`, `subsample=0.6`, `colsample_bytree=0.7`, `min_child_weight=6`
+        - **Search Space Tuning:** Optuna with 7-Day Embargo (40 trials)
+        - **Optimal Parameters:** `max_depth=2`, `n_estimators=150`, `learning_rate=0.0189`, `subsample=0.6`, `colsample_bytree=0.9`, `min_child_weight=4`
         """)
         m1, m2, m3 = st.columns(3)
         with m1:
-            render_metric_card("Test RMSE", f"{eval_metrics.get('test_rmse', 13.74):.3f}", "-1.03 vs Naive Baseline", "#10b981")
+            render_metric_card("Test RMSE", f"{eval_metrics.get('test_rmse', 14.640):.3f}", "-1.79 vs Naive Baseline", "#10b981")
         with m2:
-            render_metric_card("Test MAE", f"{eval_metrics.get('test_mae', 10.26):.3f}", "-1.15 vs Naive Baseline", "#10b981")
+            render_metric_card("Test MAE", f"{eval_metrics.get('test_mae', 10.469):.3f}", "-1.28 vs Naive Baseline", "#10b981")
         with m3:
-            render_metric_card("Test R² Score", f"{eval_metrics.get('test_r2', 0.3837):.4f}", "+33.5% Relative Gain", "#10b981")
+            render_metric_card("Test R² Score", f"{eval_metrics.get('test_r2', 0.2274):.4f}", "+0.201 vs Baseline", "#10b981")
 
     # ROW 5: Interactive What-If Sensitivity Simulator (Formula Calculation)
     st.markdown("---")
