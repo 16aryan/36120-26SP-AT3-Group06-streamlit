@@ -127,3 +127,83 @@ The **Trading Opportunity Rating (TOR)** tab connects directly to Student D's in
 - The Streamlit frontend performs display-only consumption over HTTP without loading a local model or calculating TOR predictions.
 - Base URL configurable via `STUDENT_D_API_URL`.
 - If the service is offline or waking up, the page renders a descriptive volume participation chart (`SMA20(Volume)`, `RelativeVolume`) and clearly states that no forecast is available without inventing mock numbers.
+
+
+## Student C: Trend Detection Analytics — Stage 4
+
+Malhar Bhavik Brahmbhatt · 26150110 · Group 06.
+`students/student_c.py` implements `render_student_c_page(token)` using the
+current shared radio navigation and named dispatch. No model is loaded or run
+inside Streamlit. Predictions and global feature importance are obtained through
+HTTP from the independent FastAPI service.
+
+Default service: https://group06-studentc-api-test.onrender.com
+Repository: https://github.com/Malhar-B/36120-26SP-AT3-Group06-StudentC-api
+Set `STUDENT_C_API_URL` in the frontend process environment to override it.
+`STUDENT_C_REQUEST_TIMEOUT_SECONDS` defaults to 150 (valid range 5–180); connect
+timeout is 5 seconds, metadata read timeout is at most 20 seconds. The longer
+prediction allowance accommodates the Student C container and peer cold starts;
+it is a network-phase timeout, not a total response-time guarantee. This is a
+frontend setting; it does not change Student C's peer-service timeout. Environment
+example files are documentation and are not automatically loaded.
+
+The page separates the observed trend at the latest closed UTC candle from the
+predicted category seven calendar days later. It shows uncalibrated confidence,
+forecast date, actual feature values/units, ownership, peer source dates, coverage,
+provenance and all API reliability warnings. XGBoost's historical underperformance
+against the persistence baseline is explicitly disclosed; no validation results
+or missing inputs are invented. Gain importance is read from `/model-metadata`,
+not hardcoded. Missing Return20 and featureless predictions receive prominent
+severe warnings, even when a response incorrectly claims healthy coverage.
+
+Healthy responses are cached for 60 seconds, keyed by service URL, token, UTC day
+and refresh counter. Failed, degraded and stale responses are not cached. Each
+render checks that the observation is yesterday's closed UTC candle, forecast
+is exactly seven days later, generation time is timezone-aware and at most five
+minutes old (with at most 60 seconds of clock lead). Stale forecasts are hidden;
+Refresh Student C forecast bypasses the cache and refreshes metadata. Metadata is
+cached for an hour by service URL. API errors affect only Student C; other pages
+stay navigable and no local predictor substitutes missing peer inputs.
+
+Student C's homepage visualisation replaces the previous placeholder volatility
+chart. It shows descriptive Volatility20 from closed Kraken candles: twenty
+fractional daily returns, sample standard deviation (`ddof=1`), displayed in
+percent. Missing calendar days are inserted without filling. The arbitrary 5%
+threshold was removed. The chart makes no API calls on the overview and is not a
+trend prediction. Historical close/MA5/MA20 context is also shown on the C page.
+Both charts reject the shared app's simulated fallback (which lacks Kraken's
+`vwap` field), label the history date, and never populate missing model inputs.
+The shared market acquisition/fallback behavior for A/B/D is unchanged.
+
+### Run and verify Student C
+
+From this repository root, using the pinned frontend requirements:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pytest -q --junitxml=reports/stage4-tests.xml
+$env:STUDENT_C_API_URL = 'https://group06-studentc-api-test.onrender.com'
+.\.venv\Scripts\python.exe -m streamlit run streamlit_app.py
+```
+
+Optional real-service verification (network requests, no deployment):
+`python scripts/verify_student_c_live.py`. This records the actual prediction,
+metadata, quality and AppTest rendering in `reports/stage4-live.json`.
+
+Use the root `requirements.txt` for deployment. Community Cloud's main file path
+is `streamlit_app.py`, which dispatches the shared `app/main.py` navigation.
+`pyproject.toml` now matches the nine root pins; unused training-only packages
+were removed. The legacy `app/requirements.txt` includes the root requirements,
+so it cannot select a different dependency set. Existing A/B/D dependencies are
+retained. This is an application deployed with `pip install -r requirements.txt`;
+building/installing the repository as a Python distribution is not required.
+
+Set `STUDENT_C_API_URL` and `STUDENT_C_REQUEST_TIMEOUT_SECONDS` in the deployment
+environment (or retain the verified default URL and 150-second read timeout).
+No API credentials are required for Student C. `.env.example` is safe to track;
+local environment files, Streamlit secrets, private keys and generated JSON/XML
+verification reports are ignored. Curated Markdown reports remain reviewable.
+Local verification uses Python 3.12.14; exact Python 3.12.13 reproduction and
+Cloud's selected interpreter must be checked on the deployment platform.
+No commit, push or deployment is performed by this reconciliation.

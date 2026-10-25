@@ -11,13 +11,11 @@ requires-python = ">=3.12.13"
 dependencies = [
     "streamlit==1.59.0",
     "pandas==2.2.2",
-    "scikit-learn==1.6.1",
+    "numpy==2.5.4",
+    "requests==2.32.3",
+    "plotly==5.24.1",
     "matplotlib==3.11.0",
+    "altair==5.5.0",
+    "scikit-learn==1.6.1",
     "joblib==1.5.3",
-    "xgboost==3.3.0",
-    "lightgbm==4.6.0",
-    "optuna==4.9.0",
-    "plotly>=5.18.0",
-    "requests>=2.32.0",
-    "altair>=5.0.0",
 ]

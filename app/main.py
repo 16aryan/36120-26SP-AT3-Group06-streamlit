@@ -30,9 +30,10 @@ except ImportError:
     render_student_b_page = None
 
 try:
-    from students.student_c import render_student_c_page
+    from students.student_c import render_student_c_page, render_student_c_home_visualisation
 except ImportError:
     render_student_c_page = None
+    render_student_c_home_visualisation = None
 
 try:
     from students.student_d import render_student_d_page
@@ -247,12 +248,10 @@ def render_homepage(token: str, df: pd.DataFrame):
 
     row2_c1, row2_c2 = st.columns(2)
     with row2_c1:
-        st.markdown("#### 🟣 Visualisation 3 (Student C): 20-Day Rolling Volatility (`Volatility20`)")
-        fig_c = go.Figure()
-        fig_c.add_trace(go.Scatter(x=df["date"], y=df["Volatility20"], name="Volatility20 (%)", fill="tozeroy", line=dict(color="#8b5cf6", width=2)))
-        fig_c.add_hline(y=5.0, line_dash="dash", line_color="#ef4444", annotation_text="High Volatility Threshold (5%)")
-        fig_c.update_layout(title="Student C Feature: 20-Day Rolling Standard Deviation", height=320, margin=dict(l=20, r=20, t=35, b=20))
-        st.plotly_chart(fig_c, use_container_width=True)
+        if render_student_c_home_visualisation:
+            render_student_c_home_visualisation(token, df)
+        else:
+            st.info("Student C historical visualisation is unavailable.")
 
     with row2_c2:
         st.markdown("#### 🟩 Visualisation 4 (Student D): Daily Volume & 20-Day Volume SMA (`RelativeVolume`)")
@@ -474,6 +473,7 @@ active_view = st.radio(
 
 df_market = fetch_live_market_data(selected_token)
 st.session_state["df_market"] = df_market
+st.session_state["df_market_token"] = selected_token
 
 # Safe named view dispatch for all allocated student modules
 view_dispatch = {

@@ -15,3 +15,30 @@ Thumbs.db
 *.zip
 *.docx
 .pytest_cache/
+
+# Local configuration and credentials (keep the documented example).
+.env.*
+!.env.example
+.venv*/
+.streamlit/secrets.*
+credentials*.json
+*service-account*.json
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+secrets/
+.aws/
+
+# Generated build, coverage and verification evidence; retain curated Markdown.
+build/
+dist/
+*.egg-info/
+.coverage*
+htmlcov/
+.ruff_cache/
+.mypy_cache/
+reports/*.json
+reports/*.xml
