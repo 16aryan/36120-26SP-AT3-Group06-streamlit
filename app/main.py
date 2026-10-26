@@ -30,7 +30,7 @@ except ImportError:
     render_student_b_page = None
 
 try:
-    from students.student_c import render_student_c_page
+    from students.student_c import render_student_c_page  # type: ignore
 except ImportError:
     render_student_c_page = None
 
@@ -85,7 +85,7 @@ def fetch_live_market_data(token: str) -> pd.DataFrame:
             raw_candles = data["result"][keys[0]]
             df = pd.DataFrame(
                 raw_candles,
-                columns=["time", "open", "high", "low", "close", "vwap", "volume", "count"],
+                columns=["time", "open", "high", "low", "close", "vwap", "volume", "count"],  # type: ignore
             )
             df["date"] = pd.to_datetime(df["time"], unit="s", utc=True)
             for col in ["open", "high", "low", "close", "volume"]:
@@ -177,7 +177,7 @@ with st.sidebar:
     st.caption(f"Last updated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}")
 
 
-def render_metric_card(label: str, value: str, delta: str = None, delta_color: str = None):
+def render_metric_card(label: str, value: str, delta: str | None = None, delta_color: str | None = None):
     delta_html = ""
     if delta:
         color = delta_color or ("#10b981" if not str(delta).startswith("-") else "#ef4444")

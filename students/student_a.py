@@ -20,7 +20,7 @@ DEFAULT_API_URL = "https://three6120-26sp-at3-group06-studenta.onrender.com"
 API_URL = os.getenv("STUDENT_A_API_URL", DEFAULT_API_URL).rstrip("/")
 
 
-def render_metric_card(label: str, value: str, delta: str = None, delta_color: str = None):
+def render_metric_card(label: str, value: str, delta: str | None = None, delta_color: str | None = None):
     delta_html = ""
     if delta:
         color = delta_color or ("#10b981" if not str(delta).startswith("-") else "#ef4444")
@@ -374,7 +374,7 @@ def render_student_a_page(token: str, *args, **kwargs):
 
 
         if preds_dict:
-            comp_df = pd.DataFrame(list(preds_dict.items()), columns=["Asset", "Predicted_API"]).sort_values("Predicted_API", ascending=False)
+            comp_df = pd.DataFrame(list(preds_dict.items()), columns=["Asset", "Predicted_API"]).sort_values("Predicted_API", ascending=False)  # type: ignore
             colors = ["#10b981" if v >= 65 else "#f59e0b" if v >= 50 else "#ef4444" for v in comp_df["Predicted_API"]]
 
             fig_comp = go.Figure(
@@ -472,7 +472,7 @@ def render_student_a_page(token: str, *args, **kwargs):
         else:
             feat_imp = {"TrendStrength": 0.4107, "Return20": 0.3842, "Volatility20": 0.1195, "RelativeVolume": 0.0856}
 
-        df_imp = pd.DataFrame(list(feat_imp.items()), columns=["Feature", "Contribution"]).sort_values("Contribution", ascending=True)
+        df_imp = pd.DataFrame(list(feat_imp.items()), columns=["Feature", "Contribution"]).sort_values("Contribution", ascending=True)  # type: ignore
         fig_bar = go.Figure(
             go.Bar(
                 x=df_imp["Contribution"] * 100,
