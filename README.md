@@ -11,7 +11,7 @@
 - **Runtime Environment:** Python 3.12.13 (`streamlit==1.59.0`, `pandas==2.2.2`)
 - **Student A:** Aryan Goel (ID: `26040826`) – Asset Performance Analytics (Target: API)
 - **Student B:** Dhruv Sharma (ID: `25974991`) – Market Risk Analytics (Target: MRI)
-- **Student C:** Unallocated – Trend Detection Analytics (Target: TC; Simulated Peer Service)
+- **Student C:** Malhar Bhavik Brahmbhatt (ID: `26150110`) – Trend Detection Analytics (Target: TC; independent FastAPI service)
 - **Student D:** Kang Fu (ID: `24998534`) – Trading Opportunity Analytics (Target: TOR)
 
 
@@ -194,3 +194,57 @@ The **Trading Opportunity Rating (TOR)** tab connects directly to Student D's in
 - The Streamlit frontend performs display-only consumption over HTTP without loading a local model or calculating TOR predictions.
 - Base URL configurable via `STUDENT_D_API_URL`.
 - If the service is offline or waking up, the page renders a descriptive volume participation chart (`SMA20(Volume)`, `RelativeVolume`) and clearly states that no forecast is available without inventing mock numbers.
+
+## Student C: Trend Detection Analytics (Malhar Bhavik Brahmbhatt - 26150110)
+
+`students/student_c.py` supplies `render_student_c_page(token)` to the existing
+navigation. All forecasts come over HTTP from
+`https://group06-studentc-api-test.onrender.com`; Streamlit does not load a model.
+The page distinguishes the observed trend from the seven-calendar-day forecast,
+shows input values and source dates, and loads feature importance from actual
+API metadata. Confidence is uncalibrated. The frozen XGBoost model underperformed
+the persistence baseline on held-out macro F1 (approximately 0.387 versus 0.455).
+
+The only Student C integration in `app/main.py` is its optional helper import,
+the Visualisation 3 helper call, and the selected market-token provenance.
+The homepage chart uses real, closed Kraken candles and a trailing 20-day sample
+standard deviation (`ddof=1`). Missing days are not filled. A market-data outage
+hides Student C's chart with an explanation; it never plots the shared simulated
+buffer. A/B/D pages, their tests and the lead's navigation remain intact.
+
+Optional environment settings are listed in `.env.example`:
+
+- `STUDENT_C_API_URL`: the verified URL above by default.
+- `STUDENT_C_REQUEST_TIMEOUT_SECONDS`: 150 by default, valid range 5–180 seconds.
+  This accommodates the API's 75-second peer timeout, but is not a guaranteed
+  total cold-start deadline. Export these variables explicitly; `.env` is not
+  automatically loaded.
+
+Healthy responses are cached for up to 60 seconds and metadata for one hour.
+Missing, degraded and stale predictions are not cached. The page checks freshness
+on display, warns prominently about missing Return20 or all missing predictors,
+and offers a refresh button. A C outage leaves the other student views available.
+
+Use the root pinned `requirements.txt` and `streamlit_app.py` entrypoint:
+
+```powershell
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+python -m streamlit run streamlit_app.py
+```
+
+The complete suite includes the current main branch's A/D tests, Student C's
+HTTP/degradation/freshness tests, all four navigation routes, a healthy B view,
+token switching and four homepage charts. For a separate real-service check:
+
+```powershell
+python scripts/verify_student_c_live.py
+```
+
+This requests a real BTC forecast, metadata and Kraken candles, then renders those
+exact responses in Streamlit AppTest without duplicate API calls. It writes local
+evidence to the ignored `reports/student-c-main-live.json`. This check can report
+external-service failures; the automated regression tests use controlled fixtures.
+The restored C page needs no additional production dependency. The lead's existing
+`pyproject.toml` and `app/requirements.txt` differ from the root pins and have been
+left unchanged; use the root requirements for this integration.

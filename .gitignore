@@ -15,3 +15,7 @@ Thumbs.db
 *.zip
 *.docx
 .pytest_cache/
+
+# Student C local verification responses and test reports (retain locally).
+reports/*.json
+reports/*.xml
