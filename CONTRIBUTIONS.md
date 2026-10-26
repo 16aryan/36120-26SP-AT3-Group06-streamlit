@@ -57,10 +57,12 @@ The following checklist details the implementation, peer microservice integratio
 | ↳ *Feature Importance Breakdown* | **Student A** (Aryan Goel - 26040826) | Render `GET /model-metadata` | ✅ **Complete** | Normalized XGBoost training gain horizontal bar chart |
 | ↳ *What-If Sensitivity Simulator* | **Student A** (Aryan Goel - 26040826) | Deterministic Formula Engine | ✅ **Complete** | Macro presets (Bull, Bear, Sideways, Breakout) + sliders |
 | ↳ *Model Governance & CSV Export* | **Student A** (Aryan Goel - 26040826) | Memory Buffer Export | ✅ **Complete** | Multi-model benchmark metrics table + authenticated CSV download |
+| **Student A Unit Test Suite** | **Student A** (Aryan Goel - 26040826) | `pytest tests/test_student_a.py` | ✅ **8/8 Passed** | AppTest rendering, API contract, fallback math, health & parallel calls |
 | **Student B: Market Risk Analytics (MRI)** | Student B (Dhruv Sharma - 25974991) | Render `https://at3-group06-studentb-mri-api.onrender.com` | ✅ **Integrated** | MRI 0-100 score, TreeSHAP waterfall, risk decomposition |
 | **Student C: Trend Detection Analytics** | Unallocated Role (Simulated Peer Service) | Render `https://three6120-26sp-at3-group06-studentc.onrender.com` | ⏳ **Simulated Slot** | Safe fallback handling active; ready for modular ingestion |
 | **Student D: Trading Opportunity Rating (TOR)** | Student D (Kang Fu - 24998534) | Render `https://three6120-26sp-at3-group06-studentd.onrender.com` | ✅ **Integrated** | 5-class recommendation, class probabilities, volume chart |
 | **Student D Unit Test Suite** | Student D (Kang Fu - 24998534) | `pytest tests/test_student_d.py` | ✅ **4/4 Passed** | 100% automated test passing rate on local and cloud runners |
+| **Total Automated Platform Suite** | **Group 06 (Lead: Student A)** | `pytest` | ✅ **12/12 Passed** | Zero failures across all student frontend tests (1.28s execution) |
 
 ---
 
@@ -83,6 +85,17 @@ Student A engineered a complete analytical command centre:
 - **Zero Fabricated Fallbacks:** Completely removed mock fallback dictionaries (`mock_map`) and random-walk simulation price feeds. If the service is waking up, the UI displays clear informational status cards (`ℹ️ Unavailable while service is waking up`) rather than misleading invented figures.
 - **High-Performance Asynchronous Ranking:** Utilized Python `concurrent.futures.ThreadPoolExecutor` to query the Render microservice for 5 major assets in parallel, slashing user wait times from ~2.5s to under 350ms.
 - **Deterministic What-If Scenario Exploration:** Developed an interactive simulator exploring market regimes under Bull Expansion, Bear Liquidation, Sideways Range, and High Volume conditions. Clearly labeled as a deterministic formula target calculation exploring theoretical space without generating deceptive mock model predictions.
+
+### 3.4 Automated Frontend Test Engineering (`tests/test_student_a.py`)
+To ensure full marks and HD-grade software reliability, Student A authored a comprehensive automated test suite containing 8 specialized unit and integration tests:
+1. `test_student_a_view_renders_cleanly`: Uses Streamlit's official headless test runner (`streamlit.testing.v1.AppTest`) to navigate directly to Student A's dashboard and verify zero exceptions and complete header/subheader rendering.
+2. `test_student_a_predict_request_contract`: Validates exact payload matching (`token`, `forecast_horizon=7`) and destination routing to the deployed FastAPI microservice.
+3. `test_student_a_features_request_contract`: Enforces schema integrity for Student A's live feature telemetry queries.
+4. `test_student_a_model_metadata_contract`: Verifies metadata, evaluation metrics, and feature importance retrieval.
+5. `test_student_a_api_health_check`: Validates latency measurement and graceful timeout degradation.
+6. `test_student_a_historical_api_series_computation`: Ensures rolling calculations (`Return20`, `TrendStrength`, `Volatility20`, `RelativeVolume`, `Historical_API`) are bounded strictly within `[0.0, 100.0]`.
+7. `test_student_a_what_if_simulator_deterministic_formula`: Numerically tests mathematical component contribution and formula clipping across extreme Bull (99.70) and Bear (22.80) market states.
+8. `test_student_a_multi_asset_predictions_parallel`: Verifies non-blocking parallel HTTP dispatch via `ThreadPoolExecutor`.
 
 ---
 

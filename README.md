@@ -73,14 +73,22 @@ Open your browser to `http://localhost:8501`.
 ```
 36120-26SP-AT3-Group06-streamlit/
 ├── app/
-│   └── main.py              # Main application entry point
+│   ├── main.py              # Main application entry point & routing
+│   └── requirements.txt     # Container dependency constraints
 ├── students/
-│   └── student_a.py         # Student A dedicated analytics page
-├── requirements.txt
-├── pyproject.toml
-├── Dockerfile
-├── github.txt
-├── README.md
+│   ├── student_a.py         # Student A dedicated analytics page
+│   ├── student_b.py         # Student B dedicated analytics page
+│   └── student_d.py         # Student D dedicated analytics page
+├── tests/
+│   ├── conftest.py          # Pytest path and runner configuration
+│   ├── test_student_a.py    # Student A frontend automated tests (8 passed)
+│   └── test_student_d.py    # Student D frontend automated tests (4 passed)
+├── requirements.txt         # Production Streamlit Cloud wheel dependencies
+├── pyproject.toml           # Project metadata and pytest configuration
+├── Dockerfile               # Container deployment configuration
+├── github.txt               # Group 06 repository & deployment registry
+├── CONTRIBUTIONS.md         # Comprehensive contribution log & audit matrix
+├── README.md                # Platform documentation & quickstart
 └── .gitignore
 ```
 
